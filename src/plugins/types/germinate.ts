@@ -26,6 +26,7 @@ export interface ViewTableGermplasm {
     location: string;
     latitude: number;
     longitude: number;
+    isPrecise?: boolean;
     elevation: number;
     countryName: string;
     countryCode: string;

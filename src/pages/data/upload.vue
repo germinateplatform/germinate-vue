@@ -356,6 +356,7 @@ name: importUpload
               locationType: 'collectingsites',
               additionalInfo: { [t('widgetLocationMapInputRow')]: `${i + 1}` },
               locationName: g.ACCENUMB,
+              isPrecise: true,
             }
           } else {
             return undefined
@@ -380,6 +381,7 @@ name: importUpload
               locationType: 'trialsite',
               additionalInfo: { [t('widgetLocationMapInputRow')]: `${i + 1}` },
               locationName: g['Line/Phenotype'],
+              isPrecise: true,
             }
           } else {
             return undefined
@@ -400,6 +402,7 @@ name: importUpload
               locationType: 'datasets',
               additionalInfo: { [t('widgetLocationMapInputRow')]: `${i + 1}` },
               locationName: g.Name,
+              isPrecise: true,
             }
           } else {
             return undefined

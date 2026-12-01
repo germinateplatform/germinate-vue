@@ -227,6 +227,7 @@
         locationType: 'collectingsites',
         countryName: germplasm.value.countryName,
         countryCode2: germplasm.value.countryCode,
+        isPrecise: germplasm.value.isPrecise ?? true,
       }
     } else {
       return undefined

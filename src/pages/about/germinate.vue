@@ -324,6 +324,7 @@ name: aboutGerminate
       countryName: undefined,
       countryCode2: 'GB',
       countryCode3: 'GBR',
+      isPrecise: true,
     }
   })
 

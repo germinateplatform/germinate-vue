@@ -163,7 +163,8 @@
                 locationLongitude: item.longitude,
                 locationName: item.location,
                 countryCode2: item.countryCode,
-                countryName: item.countryName
+                countryName: item.countryName,
+                isPrecise: item.isPrecise ?? true,
               }]"
               @location-updated="baseTable?.refresh()"
             />
