@@ -7,7 +7,7 @@
     v-model:rail="railVisible"
     :expand-on-hover="$vuetify.display.mdAndDown || forcedRail"
   >
-    <v-list density="comfortable" color="primary">
+    <v-list slim density="comfortable" color="primary">
       <v-list-item
         class="crop-image"
         :prepend-avatar="`${store.storeBaseUrl}image/src-svg/crop.svg`"
@@ -129,6 +129,30 @@
         <v-list-item link :to="Pages.aboutCookies.path" :prepend-icon="mdiCookie" v-if="Pages.isAvailable(Pages.aboutCookies)" :title="$t('menuAboutCookies')" />
       </v-list-group>
 
+      <v-list-group value="admin" v-if="store.storeUserIsDataCurator">
+        <template #activator="{ props }">
+          <v-list-item v-bind="props" base-color="warning" link :prepend-icon="mdiTune" :title="$t('dropdownUserSettingsAdvancedSettings')" />
+        </template>
+
+        <template v-if="store.storeUserIsAdmin">
+          <v-list-item link :to="Pages.germinateSettings.path" :prepend-icon="mdiCog" v-if="Pages.isAvailable(Pages.germinateSettings)" :title="$t('dropdownUserSettingsGerminateSettings')" />
+          <v-list-item link :to="Pages.backup.path" :prepend-icon="mdiBackupRestore" v-if="Pages.isAvailable(Pages.backup)" :title="$t('dropdownUserSettingsBackup')" />
+          <v-list-item link :to="Pages.userPermissions.path" :prepend-icon="mdiAccountKey" v-if="Pages.isAvailable(Pages.userPermissions)" :title="$t('dropdownUserSettingsUserPermissions')" />
+        </template>
+
+        <v-list-item link :to="Pages.importUpload.path" :prepend-icon="mdiUpload" v-if="Pages.isAvailable(Pages.importUpload)" :title="$t('dropdownUserSettingsDataUpload')" />
+
+        <v-list-group value="cleaning">
+          <template #activator="{ props }">
+            <v-list-item v-bind="props" link :prepend-icon="mdiMonitorShimmer" :title="$t('dropdownUserSettingsDataCleaning')" />
+          </template>
+
+          <v-list-item link :to="Pages.germplasmUnifier.path" :prepend-icon="mdiSetMerge" v-if="Pages.isAvailable(Pages.germplasmUnifier)" :title="$t('dropdownUserSettingsGermplasmUnifier')" />
+          <v-list-item link :to="Pages.traitUnifier.path" :prepend-icon="mdiSetMerge" v-if="Pages.isAvailable(Pages.traitUnifier)" :title="$t('dropdownUserSettingsTraitUnifier')" />
+          <v-list-item link :to="Pages.germplasmMatch.path" :prepend-icon="mdiTextSearch" v-if="Pages.isAvailable(Pages.germplasmMatch)" :title="$t('dropdownUserSettingsGermplasmMatchSearch')" />
+        </v-list-group>
+      </v-list-group>
+
       <v-list-item class="pa-5" v-if="logoVisible">
         <v-img :src="store.storeBaseUrl + 'image/src-svg/logo.svg'" alt="Project logo" />
       </v-list-item>
@@ -153,7 +177,7 @@
   import type { OverviewStats } from '@/plugins/types/germinate'
 
   import emitter from 'tiny-emitter/instance'
-  import { mdiApplicationBrackets, mdiArrowCollapseLeft, mdiArrowCollapseRight, mdiBookOpenPageVariant, mdiChartAreaspline, mdiChartSankey, mdiClipboardList, mdiDatabase, mdiDna, mdiEarth, mdiFamilyTree, mdiFileDownload, mdiFolderTable, mdiFormatIndentIncrease, mdiGraph, mdiGroup, mdiDatabaseSearch, mdiHome, mdiImageMultiple, mdiInformation, mdiInformationOutline, mdiLan, mdiLandFields, mdiMap, mdiMapSearch, mdiNewspaperVariant, mdiPeriodicTable, mdiReorderVertical, mdiMagnify, mdiShovel, mdiSprout, mdiTagMultiple, mdiTagTextOutline, mdiViewDashboard, mdiWeatherSnowyRainy, mdiCookie, mdiArrowRight } from '@mdi/js'
+  import { mdiApplicationBrackets, mdiArrowCollapseLeft, mdiArrowCollapseRight, mdiBookOpenPageVariant, mdiChartAreaspline, mdiChartSankey, mdiClipboardList, mdiDatabase, mdiDna, mdiEarth, mdiFamilyTree, mdiFileDownload, mdiFolderTable, mdiFormatIndentIncrease, mdiGraph, mdiGroup, mdiDatabaseSearch, mdiHome, mdiImageMultiple, mdiInformation, mdiInformationOutline, mdiLan, mdiLandFields, mdiMap, mdiMapSearch, mdiNewspaperVariant, mdiPeriodicTable, mdiReorderVertical, mdiMagnify, mdiShovel, mdiSprout, mdiTagMultiple, mdiTagTextOutline, mdiViewDashboard, mdiWeatherSnowyRainy, mdiCookie, mdiArrowRight, mdiCog, mdiTune, mdiUpload, mdiAccountKey, mdiBackupRestore, mdiMonitorShimmer, mdiSetMerge, mdiTextSearch } from '@mdi/js'
 
   const { name, lgAndUp, mdAndDown } = useDisplay()
   const store = useCoreStore()

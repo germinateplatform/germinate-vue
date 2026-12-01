@@ -22,6 +22,16 @@ function getDateString (date: Date) {
   return `${date.getFullYear()}-${padTo2Digits(date.getMonth() + 1)}-${padTo2Digits(date.getDate())}`
 }
 
+export function stripFirstLineFast (text: string): string {
+  const lfIndex = text.indexOf('\n')
+  if (lfIndex === -1) {
+    return ''
+  }
+
+  const lineEnd = lfIndex > 0 && text[lfIndex - 1] === '\r' ? lfIndex - 1 : lfIndex
+  return text.slice(lineEnd + (text[lineEnd] === '\r' && text[lineEnd + 1] === '\n' ? 2 : 1))
+}
+
 export function getPublicationData (publication: ViewTablePublications): PublicationDoiLookupDetails | undefined {
   if (publication) {
     let result: PublicationDoiLookupDetails | undefined

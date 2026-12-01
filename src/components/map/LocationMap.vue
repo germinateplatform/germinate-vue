@@ -111,7 +111,7 @@
   import { uuidv4 } from '@/plugins/util'
   import { addShapefileToMap, type ShapefilePopupInfo } from '@/plugins/util/geo'
   import { apiGetDataResource } from '@/plugins/api/dataset'
-  import { FilterComparator, FilterOperator, type ViewTableClimates, type PaginatedRequest } from '@/plugins/types/germinate'
+  import { FilterComparator, FilterOperator, type ViewTableClimates, type PaginatedRequest, type LatLng } from '@/plugins/types/germinate'
   import { apiPostClimateTable } from '@/plugins/api/climate'
   import { MAX_JAVA_INTEGER } from '@/plugins/api/base'
   import { toUrlString } from '@/plugins/util/formatting'
@@ -318,6 +318,7 @@
           locationName: 'Query',
           locationLatitude: e.latlng.lat,
           locationLongitude: e.latlng.lng,
+          isPrecise: true,
         }
 
         internalLocations.value = [l]
@@ -618,6 +619,13 @@
     })
   }
 
+  function zoomTo (latLng: LatLng) {
+    map.setView({ lat: latLng.lat, lng: latLng.lng }, Math.max(8, map.getZoom()), {
+      animate: true,
+      duration: 1,
+    })
+  }
+
   function showShapefilePopup (payload: ShapefilePopupInfo) {
     shapefileInfo.value = payload
 
@@ -720,6 +728,7 @@
   })
 
   defineExpose({
+    zoomTo,
     invalidateSize,
     getPolygons,
     setPolygons,

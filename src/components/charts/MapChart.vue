@@ -47,7 +47,7 @@
   import { getColors } from '@/plugins/util/colors'
   import { apiPostMapdefinitionTableIds, apiPostMapExport } from '@/plugins/api/genotype'
   import { Pages } from '@/plugins/pages'
-  import { getNumberWithSuffix } from '@/plugins/util/formatting'
+  import { getNumberWithSuffix, stripFirstLineFast } from '@/plugins/util/formatting'
   import { MAX_JAVA_INTEGER } from '@/plugins/api/base'
   import { FilterComparator, FilterOperator, type PaginatedRequest } from '@/plugins/types/germinate'
 
@@ -89,17 +89,17 @@
       loading.value = true
       apiPostMapExport(compProps.mapId, { format: 'flapjack' })
         .then(result => {
+          return result.data.text()
+        })
+        .then(dirtyTsv => {
+          const tsv = 'markerName\tchromosome\tposition\r\n' + stripFirstLineFast(dirtyTsv)
+
           sourceFile.value = {
-            blob: result.data,
+            blob: new Blob([tsv]),
             filename: filename.value,
             extension: 'map',
           }
 
-          return sourceFile.value?.blob.text()
-        })
-        .then(dirtyTsv => {
-          const firstEOL = dirtyTsv.indexOf('\r\n')
-          const tsv = 'markerName\tchromosome\tposition\r\n' + dirtyTsv.slice(firstEOL + 2)
           tsvData = tsvParse(tsv)
           plot()
         })

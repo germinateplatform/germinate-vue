@@ -32,6 +32,7 @@
     <v-list-item :title="$t('tableColumnLocationLatitude')" :subtitle="location.locationLatitude?.toFixed(2)" :prepend-icon="mdiLatitude" />
     <v-list-item :title="$t('tableColumnLocationLongitude')" :subtitle="location.locationLongitude?.toFixed(2)" :prepend-icon="mdiLongitude" />
     <v-list-item :title="$t('tableColumnLocationElevation')" :subtitle="location.locationElevation?.toFixed(2)" :prepend-icon="mdiAltimeter" v-if="location.locationElevation" />
+    <v-list-item :title="$t('tableColumnLocationAccuracy')" :subtitle="$t(location.isPrecise ? 'tableColumnLocationAccuracyYes' : 'tableColumnLocationAccuracyNo')" :prepend-icon="location.isPrecise ? mdiMapMarkerCheck : mdiMapMarkerQuestion" />
 
     <template v-if="location.additionalInfo">
       <v-list-item
@@ -58,7 +59,7 @@
   import type { ExtendedViewTableLocations } from '@/plugins/types/client'
   import { FilterComparator, FilterOperator, type FilterGroup } from '@/plugins/types/germinate'
   import { locationTypes } from '@/plugins/util/types'
-  import { mdiAltimeter, mdiLatitude, mdiLongitude, mdiTag, mdiTooltipEdit } from '@mdi/js'
+  import { mdiAltimeter, mdiLatitude, mdiLongitude, mdiMapMarkerCheck, mdiMapMarkerQuestion, mdiTag, mdiTooltipEdit } from '@mdi/js'
 
   // @ts-ignore
   import * as countries from 'i18n-iso-countries'

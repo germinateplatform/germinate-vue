@@ -37,6 +37,12 @@
     <template #item.scaleDatatype="{ item }">
       <v-chip label :color="dataTypes[item.scaleDatatype].color()" :prepend-icon="dataTypes[item.scaleDatatype].path">{{ $t(dataTypes[item.scaleDatatype].text) }}</v-chip>
     </template>
+    <template #item.datasetName="{ item }">
+      <span>{{ truncateAfterWords(item.datasetName, 10) }}</span>
+    </template>
+    <template #item.datasetDescription="{ item }">
+      <ShowFullCell :content="item.datasetDescription" title="tableColumnDatasetDescription" v-if="item.datasetDescription && item.datasetDescription.length > 0" />
+    </template>
 
     <template #item.variableName="{ item }">
       <span class="text-no-wrap">
@@ -78,6 +84,7 @@
   import { columns } from '@/plugins/util/table-columns'
   import { mdiInformationOutline, mdiShovel } from '@mdi/js'
   import type { BaseTableProps } from '@/plugins/types/BaseTableProps'
+  import { truncateAfterWords } from '@/plugins/util/formatting'
 
   const compProps = defineProps<Pick<BaseTableProps<ViewTableTrialsData>, 'getData' | 'getIds' | 'download' | 'filterOn'>>()
 

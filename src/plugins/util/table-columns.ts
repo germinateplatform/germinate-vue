@@ -391,6 +391,18 @@ const traitDataColumns: ExtendedDataTableHeader[] = [{
   searchable: true,
   quickSearchable: true,
 }, {
+  key: 'datasetName',
+  title: 'tableColumnDatasetName',
+  dataType: 'string',
+  searchable: true,
+  quickSearchable: true,
+}, {
+  key: 'datasetDescription',
+  title: 'tableColumnDatasetDescription',
+  dataType: 'string',
+  searchable: true,
+  quickSearchable: true,
+}, {
   key: 'variableId',
   dataType: 'integer',
   title: 'tableColumnVariableId',
@@ -504,6 +516,10 @@ const locationColumns: ExtendedDataTableHeader[] = [{
   title: 'tableColumnLocationType',
   dataType: 'locationType',
   searchable: true,
+}, {
+  key: 'isPrecise',
+  title: 'tableColumnLocationAccuracy',
+  dataType: 'boolean',
 }, {
   key: 'locationElevation',
   dataType: 'float',

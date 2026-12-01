@@ -176,6 +176,7 @@ export interface ViewTableLocations {
     locationLongitude?: number;
     locationElevation?: number;
     locationCoordinateUncertainty?: number;
+    isPrecise: boolean;
     countryId?: number;
     countryName?: string;
     countryCode2?: string;

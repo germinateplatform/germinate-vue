@@ -334,12 +334,9 @@
 
   const slots = useSlots()
 
-  const headerSlotNames = computed(() =>
-    Object.keys(slots).filter(name => name.startsWith('header.')),
-  )
-  const otherSlotNames = computed(() =>
-    Object.keys(slots).filter(name => !name.startsWith('header.')),
-  )
+  const headerSlotNames = computed(() => Object.keys(slots).filter(name => name.startsWith('header.')))
+  const otherSlotNames = computed(() => Object.keys(slots).filter(name => !name.startsWith('header.')))
+  const hasPrependSlot = computed(() => Object.keys(slots).includes('item._prepend'))
 
   const emit = defineEmits(['data-changed', 'selection-changed', 'update:bottom-sheet-visible', 'filter-changed', 'filter-cleared'])
 
@@ -444,6 +441,9 @@
 
     const hiddenColumns = store.storeHiddenColumns[componentProps.tableKey] || []
 
+    if (hasPrependSlot.value) {
+      headers.unshift({ title: '', key: '_prepend', width: '1em', sortable: false, dataType: 'string', visibleInFilter: false })
+    }
     if (componentProps.selectionType !== undefined) {
       headers.unshift({ title: '', key: 'item-selected', width: '1em', cellProps: { class: 'ma-0 pa-0' }, sortable: false, headerProps: { class: 'ma-0 pa-0' }, dataType: 'boolean', visibleInFilter: false })
     }

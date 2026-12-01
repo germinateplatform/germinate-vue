@@ -15,6 +15,10 @@
       <v-chip label :color="locationTypes[item.locationType].color()" :prepend-icon="locationTypes[item.locationType].path">{{ $t(locationTypes[item.locationType].text) }}</v-chip>
     </template>
 
+    <template #item.isPrecise="{ item }">
+      <v-chip label :color="item.isPrecise === true ? 'success' : 'info'" :prepend-icon="item.isPrecise ? mdiMapMarkerCheck : mdiMapMarkerQuestion">{{ $t(item.isPrecise ? 'tableColumnLocationAccuracyYes' : 'tableColumnLocationAccuracyNo') }}</v-chip>
+    </template>
+
     <!-- Country flag -->
     <template #item.countryName="{ item }">
       <v-chip :text="item.countryCode2" label v-tooltip:top="item.countryName" v-if="item.countryCode2">
@@ -41,7 +45,7 @@
   import type { ViewTableLocations } from '@/plugins/types/germinate'
   import { locationTypes } from '@/plugins/util/types'
   import { columns } from '@/plugins/util/table-columns'
-  import { mdiMapMarker } from '@mdi/js'
+  import { mdiMapMarker, mdiMapMarkerCheck, mdiMapMarkerQuestion } from '@mdi/js'
   import type { BaseTableProps } from '@/plugins/types/BaseTableProps'
 
   type SharedProps = Pick<BaseTableProps<ViewTableLocations>, 'getData' | 'getIds' | 'download' | 'filterOn' | 'selectionType' | 'headerIconColor' | 'sortBy'>

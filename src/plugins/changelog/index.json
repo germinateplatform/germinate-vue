@@ -25,7 +25,7 @@
       {
         "type": "new",
         "title": "Trial information in data templates",
-        "text": "Trials data templates now include a new tab called 'TRIAL_INFORMATION' which includes fields that are needed to align Germinate with MIAPPE.",
+        "text": "Trials data templates now include a new tab called <code>TRIAL_INFORMATION</code> which includes fields that are needed to align Germinate with MIAPPE.",
         "categories": [
           "admin",
           "user"
@@ -76,6 +76,15 @@
         "type": "new",
         "title": "Dataset tag support",
         "text": "Datasets can now be tagged with keywords. These are fully searchable and allow for non-hierarchical grouping of datasets. Examples would be tagging by work package or deliverable in a project context or things like <code>drought</code>, <code>low-nitrogen</code> or similar for trials.",
+        "categories": [
+          "admin",
+          "user"
+        ]
+      },
+      {
+        "type": "new",
+        "title": "Fallback country centre latitude/longitude",
+        "text": "In some cases, data will be uploaded to Germinate with minimal information about a geographic location where only the country and maybe a location name are specified. To still be able to show these on a map, Germinate will now fall back to the country centre if necessary. The precision of the location will be displayed as <code>Precise location</code> or <code>Country centre</code>.",
         "categories": [
           "admin",
           "user"

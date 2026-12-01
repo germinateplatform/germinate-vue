@@ -64,7 +64,7 @@
   import { ScatterPlot } from '@/plugins/charts/plotly-scatter-plot.ts'
   import { getColors } from '@/plugins/util/colors'
   import { Pages } from '@/plugins/pages'
-  import { getNumberWithSuffix } from '@/plugins/util/formatting'
+  import { getNumberWithSuffix, stripFirstLineFast } from '@/plugins/util/formatting'
   import { tsvParse } from 'd3-dsv'
   import type { ViewTableTraits } from '@/plugins/types/germinate'
   import Passport from '@/components/widgets/Passport.vue'
@@ -151,9 +151,7 @@
       loading.value = true
 
       const dirtyTsv = await sourceFile.value?.blob.text() || ''
-      const firstEOL = dirtyTsv.indexOf('\r\n')
-      const tsv = dirtyTsv.slice(firstEOL + 2)
-      const tsvData = tsvParse(tsv)
+      const tsvData = tsvParse(stripFirstLineFast(dirtyTsv))
 
       if (isScatterChart.value) {
         const one = compProps.traits[0]
