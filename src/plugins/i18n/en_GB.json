@@ -422,6 +422,7 @@
   "gatekeeperErrorUnavailableEmail": "Email system currently unavailable",
   "genericActive": "Active",
   "genericAdd": "Add",
+  "genericOr": "or",
   "genericCancel": "Cancel",
   "genericClear": "Clear",
   "genericCount": "Count",
