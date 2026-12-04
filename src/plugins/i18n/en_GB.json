@@ -801,6 +801,8 @@
   "pageDataUploadLocationTitle": "Data locations",
   "pageDataUploadLocationText": "Below is a map showing all the locations found in the template you selected. Please have a look over these locations to see if they are correct. Oftentimes, latitude and longitude values have missing or misplaced minus signs or latitude and longitude are swapped.",
   "pageDataUploadLocationConfirm": "I confirm that these locations look correct to the best of my knowledge.",
+  "pageDataUploadMissingSheetsTitle": "Missing data sheets",
+  "pageDataUploadMissingSheetsText": "It looks like the template file you loaded might be of the wrong type. There are required data sheets missing. Below is a list of missing sheets.",
   "pageDatasetsTitle": "Datasets",
   "pageDatasetsInternalTitle": "Internal datasets",
   "pageDatasetsInternalText": "Internal datasets are stored completely in Germinate. All their data can be explored, visualized and exported via Germinate.",

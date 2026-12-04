@@ -82,6 +82,7 @@
   import TraitHeatmap from '@/components/charts/TraitHeatmap.vue'
   import { mdiArrowRightBox } from '@mdi/js'
   import { handleRouterQuery } from '@/plugins/util'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
 
   interface StatsTrait extends ViewTableTraits {
     // Domain is original value set (e.g [3.3, 104.2]). Basically FROM
@@ -108,6 +109,11 @@
   const store = useCoreStore()
   const tdStore = useTraitDataStore()
   const { t } = useI18n()
+
+  useHelpRegistration({
+    label: 'Trait data comparison',
+    url: '/user/phenotypes/#comparison',
+  })
 
   const canContinue = computed(() => selectedTraits.value.length > 0 && (selectedGroups.value.length > 0 || selectedGermplasm.value.length > 0))
 

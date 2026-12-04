@@ -62,6 +62,7 @@ name: markerDetails
   import MapDefinitionTable from '@/components/tables/MapDefinitionTable.vue'
   import { apiPostMapdefinitionTable, apiPostMapdefinitionTableIds, apiPostMarkerDatasetTable, apiPostMarkerGroupTable, apiPostMarkerTable } from '@/plugins/api/genotype'
   import { useBreadcrumbTitle } from '@/plugins/composables/breadcrumbs'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
   import { FilterComparator, FilterOperator, type FilterGroup, type PaginatedRequest, type ViewTableMarkers } from '@/plugins/types/germinate'
   import { isNumeric } from '@/plugins/util/formatting'
   import { mdiBookmarkCheck, mdiBookmarkOutline, mdiLabel, mdiLabelVariant } from '@mdi/js'
@@ -75,6 +76,11 @@ name: markerDetails
   const isMarked = computed(() => markerId.value ? store.storeMarkedMarkers.includes(markerId.value) : false)
 
   useBreadcrumbTitle(() => marker.value?.markerName)
+
+  useHelpRegistration({
+    label: 'Markers',
+    url: '/user/genotypes/#markers',
+  })
 
   const mapdefinitionFilter: ComputedRef<FilterGroup[]> = computed(() => {
     return [{

@@ -18,6 +18,7 @@ name: mapDetails
   import MapDefinitionTable from '@/components/tables/MapDefinitionTable.vue'
   import { apiPostMapdefinitionTable, apiPostMapdefinitionTableIds, apiPostMapsTable } from '@/plugins/api/genotype'
   import { useBreadcrumbTitle } from '@/plugins/composables/breadcrumbs'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
   import { FilterComparator, FilterOperator, type PaginatedRequest, type ViewTableMaps, type FilterGroup } from '@/plugins/types/germinate'
 
   const route = useRoute('mapDetails')
@@ -38,6 +39,15 @@ name: mapDetails
   const mapDefinitionTable = useTemplateRef('mapDefinitionTable')
 
   useBreadcrumbTitle(() => map.value?.mapName)
+
+  useHelpRegistration({
+    label: 'Genotypic maps',
+    url: '/user/genotypes/#maps',
+  })
+  useHelpRegistration({
+    label: 'Markers',
+    url: '/user/genotypes/#markers',
+  })
 
   function getData (data: PaginatedRequest) {
     const fs: FilterGroup[] = [{

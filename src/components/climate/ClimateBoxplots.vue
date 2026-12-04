@@ -47,6 +47,7 @@
   import emitter from 'tiny-emitter/instance'
   import { mdiArrowRightBox } from '@mdi/js'
   import { apiPostClimateDataTable } from '@/plugins/api/climate'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
 
   const compProps = defineProps<{
     max?: number
@@ -54,6 +55,11 @@
 
   const store = useCoreStore()
   const cdStore = useClimateDataStore()
+
+  useHelpRegistration({
+    url: '/user/environment/#data-statistics',
+    label: 'Environmental data statistics',
+  })
 
   const climateStatsChart = useTemplateRef('climateStatsChart')
 

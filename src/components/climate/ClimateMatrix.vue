@@ -59,6 +59,7 @@
   import type HighlightSelection from '@/components/widgets/selections/ClimateHighlightSelection.vue'
   import { mdiArrowRightBox, mdiRefresh } from '@mdi/js'
   import { apiPostClimateDatasetExport } from '@/plugins/api/dataset'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
 
   const compProps = defineProps<{
     max?: number
@@ -66,6 +67,11 @@
 
   const store = useCoreStore()
   const cdStore = useClimateDataStore()
+
+  useHelpRegistration({
+    url: '/user/environment/#data-matrix',
+    label: 'Environmental data matrix',
+  })
 
   const selectedClimates = ref<ViewTableClimates[]>([])
   const selectedLocations = ref<ViewTableGroups[]>([])

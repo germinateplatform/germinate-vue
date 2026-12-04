@@ -2,7 +2,7 @@
   <div class="d-flex flex-row justify-start flex-wrap align-center">
     <v-breadcrumbs v-if="items.length > 0" :items="items" class="my-0">
       <template #prepend v-if="items[0].icon">
-        <v-icon :icon="items[0].icon" color="primary" :class="items[0].iconRotate ? `mdi-rotate-${items[0].iconRotate}` : undefined" start />
+        <v-avatar :icon="items[0].icon" color="primary" :class="items[0].iconRotate ? `mdi-rotate-${items[0].iconRotate}` : undefined" start />
       </template>
       <template #item="{ index }">
         <v-breadcrumbs-item :to="items[index].to" :disabled="items[index].disabled">

@@ -128,6 +128,7 @@ name: exportClimates
   import { datasetTypes } from '@/plugins/util/types'
   import { useBreadcrumbIcon } from '@/plugins/composables/breadcrumbs'
   import { useRouteUpdate } from '@/plugins/composables/useRouteUpdate'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
 
   interface Tab {
     key: string
@@ -143,6 +144,11 @@ name: exportClimates
   const cdStore = useClimateDataStore()
   const router = useRouter()
   const route = useRoute('exportClimates')
+
+  useHelpRegistration({
+    url: '/user/environment/#dataset-based-exploration',
+    label: 'Environmental data export',
+  })
 
   const climateLocationMap = useTemplateRef('climateLocationMap')
   const datasetTable = useTemplateRef('datasetTable')

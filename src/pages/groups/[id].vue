@@ -121,6 +121,7 @@ name: groupDetails
   import { apiPostGroupLocationTable, apiPostGroupLocationTableExport, apiPostGroupLocationTableIds, apiPostLocationTableIds } from '@/plugins/api/location'
   import { apiPostPublicationsTable } from '@/plugins/api/publication'
   import { useBreadcrumbTitle } from '@/plugins/composables/breadcrumbs'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
   import { Pages } from '@/plugins/pages'
   import { FilterComparator, FilterOperator, PublicationdataReferenceType, type GroupModificationRequest, type PaginatedRequest, type PaginatedResult, type ViewTableGroups } from '@/plugins/types/germinate'
   import type { GerminateResponseHandler } from '@/plugins/types/GerminateResponseHandler'
@@ -154,6 +155,11 @@ name: groupDetails
   })
 
   useBreadcrumbTitle(() => group.value?.groupName)
+
+  useHelpRegistration({
+    url: '/user/lists-groups/#working-with-groups',
+    label: 'Working with groups',
+  })
 
   const publicationsFilter = computed(() => {
     return [{

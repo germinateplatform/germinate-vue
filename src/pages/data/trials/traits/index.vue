@@ -25,11 +25,17 @@ name: traits
 <script setup lang="ts">
   import TraitTable from '@/components/tables/TraitTable.vue'
   import { apiPostTraitTable } from '@/plugins/api/trait'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
   import { FilterComparator, FilterOperator, type FilterGroup, type PaginatedRequest } from '@/plugins/types/germinate'
 
   const selectedMethodClasses = ref<string[]>([])
   const selectedScaleDataTypes = ref<string[]>([])
   const selectedTraitClasses = ref<string[]>([])
+
+  useHelpRegistration({
+    label: 'Trait-based exploration',
+    url: '/user/phenotypes/#trait-based-exploration',
+  })
 
   const localFilterOn: ComputedRef<FilterGroup[]> = computed(() => {
     const result: FilterGroup[] = [{

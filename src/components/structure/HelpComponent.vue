@@ -1,5 +1,5 @@
 <template>
-  <v-btn :icon="mdiHelpCircleOutline" @click="showHelp = true" v-if="hasHelp" />
+  <v-btn :icon="mdiHelpCircleOutline" color="info" @click="showHelp = true" v-if="hasHelp" />
 
   <v-dialog
     :model-value="isDrawerOpen"
@@ -16,7 +16,6 @@
           <v-list-item
             v-for="entry in resolvedEntries"
             :key="entry.id"
-            class="help-item"
             :title="entry.label"
             :subtitle="entry.url"
             :href="entry.url"

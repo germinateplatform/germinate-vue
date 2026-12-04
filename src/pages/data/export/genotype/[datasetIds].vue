@@ -169,6 +169,7 @@ name: exportGenotypes
   import { apiPostDatasetMapTable, apiPostGenotypeDatasetExport } from '@/plugins/api/genotype'
   import { apiPostDatasetGroups } from '@/plugins/api/group'
   import { useBreadcrumbIcon } from '@/plugins/composables/breadcrumbs'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
   import { Pages } from '@/plugins/pages'
   import { FilterComparator, FilterOperator, type ViewTableDatasetMaps, type PaginatedRequest, type PaginatedResult, type ViewTableDatasets, type ViewTableGroups, type GenotypeSubsetDatasetRequest } from '@/plugins/types/germinate'
   import { handleRouterQuery, isAccepted } from '@/plugins/util'
@@ -181,6 +182,11 @@ name: exportGenotypes
   const store = useCoreStore()
   const router = useRouter()
   const route = useRoute('exportGenotypes')
+
+  useHelpRegistration({
+    url: '/user/genotypes/#data-export',
+    label: 'Genotypic data export',
+  })
 
   const datasetIds = ref<number[]>([])
   const datasets = shallowRef<ViewTableDatasets[]>()

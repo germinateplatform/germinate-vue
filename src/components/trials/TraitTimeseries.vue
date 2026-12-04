@@ -75,11 +75,17 @@
 
   import emitter from 'tiny-emitter/instance'
   import type { SliderTick } from '@/components/input/DynamicTickSlider.vue'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
 
   const route = useRoute()
   const router = useRouter()
 
   const tdStore = useTraitDataStore()
+
+  useHelpRegistration({
+    label: 'Trait data time series',
+    url: '/user/phenotypes/#time-series',
+  })
 
   const canContinue = computed(() => selectedTraits.value.length > 0 && (groupSelection.value === 'all' || selectedGroups.value.length > 0))
 

@@ -60,6 +60,7 @@
   import TraitMatrixChart from '@/components/charts/TraitMatrixChart.vue'
   import type HighlightSelection from '@/components/widgets/selections/TraitHighlightSelection.vue'
   import { mdiArrowRightBox, mdiRefresh } from '@mdi/js'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
 
   const compProps = defineProps<{
     max?: number
@@ -67,6 +68,11 @@
 
   const store = useCoreStore()
   const tdStore = useTraitDataStore()
+
+  useHelpRegistration({
+    label: 'Trait data matrix',
+    url: '/user/phenotypes/#data-matrix',
+  })
 
   const selectedTraits = ref<ViewTableTraits[]>([])
   const selectedGroups = ref<ViewTableGroups[]>([])

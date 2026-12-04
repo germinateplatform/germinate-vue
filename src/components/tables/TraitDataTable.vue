@@ -85,6 +85,7 @@
   import { mdiInformationOutline, mdiShovel } from '@mdi/js'
   import type { BaseTableProps } from '@/plugins/types/BaseTableProps'
   import { truncateAfterWords } from '@/plugins/util/formatting'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
 
   const compProps = defineProps<Pick<BaseTableProps<ViewTableTrialsData>, 'getData' | 'getIds' | 'download' | 'filterOn'>>()
 
@@ -93,6 +94,11 @@
   const baseTable = useTemplateRef('baseTable')
   const { t } = useI18n()
   const bottomVisible = ref(false)
+
+  useHelpRegistration({
+    label: 'Trait data table',
+    url: '/user/phenotypes/#table',
+  })
 
   function showVariableInfo (variableId: number) {
     selectedVariableId.value = variableId

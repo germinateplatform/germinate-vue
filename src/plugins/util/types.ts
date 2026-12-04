@@ -22,6 +22,10 @@ export interface GroupType extends BaseType {
 
 type UploadType = 'mcpd' | 'climate' | 'genotype' | 'trial' | 'pedigree' | 'images' | 'groups'
 
+export interface ExcelSheetState {
+  requiredSheets?: string[][]
+}
+
 export interface IdState {
   id: number
 }
@@ -497,7 +501,7 @@ const locationTypes: { [key: string]: BaseType } = {
   },
 }
 
-export type TemplateImportType = StringIdState & PathState & ColorState & TextState & AcceptsState & HelpUrlState & GroupState
+export type TemplateImportType = StringIdState & PathState & ColorState & TextState & AcceptsState & HelpUrlState & GroupState & ExcelSheetState
 
 const templateImportTypes: { [key: string]: TemplateImportType } = {
   mcpd: {
@@ -508,6 +512,7 @@ const templateImportTypes: { [key: string]: TemplateImportType } = {
     accepts: '.xlsx',
     group: 'mcpd',
     helpUrl: 'https://github.com/germinateplatform/germinate-data-templates/tree/master/germplasm',
+    requiredSheets: [['DATA'], ['METADATA']],
   },
   climate: {
     id: 'climate',
@@ -517,6 +522,7 @@ const templateImportTypes: { [key: string]: TemplateImportType } = {
     accepts: '.xlsx',
     group: 'climate',
     helpUrl: 'https://github.com/germinateplatform/germinate-data-templates/tree/master/environmental-data',
+    requiredSheets: [['DATA'], ['METADATA'], ['CLIMATES', 'ENVIRONMENTAL VARIABLES']],
   },
   genotype: {
     id: 'genotype',
@@ -526,6 +532,7 @@ const templateImportTypes: { [key: string]: TemplateImportType } = {
     accepts: '.xlsx, .txt, .hapmap',
     group: 'genotype',
     helpUrl: 'https://github.com/germinateplatform/germinate-data-templates/tree/master/genotypic-data',
+    requiredSheets: [['DATA'], ['METADATA']],
   },
   trial: {
     id: 'trial',
@@ -535,6 +542,7 @@ const templateImportTypes: { [key: string]: TemplateImportType } = {
     accepts: '.xlsx',
     group: 'trial',
     helpUrl: 'https://github.com/germinateplatform/germinate-data-templates/tree/master/trials-data',
+    requiredSheets: [['DATA'], ['METADATA'], ['PHENOTYPES', 'TRAITS']],
   },
   shapefile: {
     id: 'shapefile',
@@ -562,6 +570,7 @@ const templateImportTypes: { [key: string]: TemplateImportType } = {
     accepts: '.xlsx',
     group: 'pedigree',
     helpUrl: 'https://github.com/germinateplatform/germinate-data-templates/tree/master/pedigree-data',
+    requiredSheets: [['DATA', 'DATA-STRING'], ['METADATA']],
   },
   images: {
     id: 'images',
@@ -580,6 +589,7 @@ const templateImportTypes: { [key: string]: TemplateImportType } = {
     accepts: '.xlsx',
     group: 'groups',
     helpUrl: 'https://github.com/germinateplatform/germinate-data-templates/tree/master/groups',
+    requiredSheets: [['GERMPLASM'], ['MARKERS'], ['LOCATIONS']],
   },
 }
 

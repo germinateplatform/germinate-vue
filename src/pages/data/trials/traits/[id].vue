@@ -12,6 +12,7 @@ name: traitDetails
   import TraitDetails from '@/components/trials/TraitDetails.vue'
   import { apiPostTraitTable } from '@/plugins/api/trait'
   import { useBreadcrumbTitle } from '@/plugins/composables/breadcrumbs'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
   import { FilterComparator, FilterOperator, type ViewTableTraits } from '@/plugins/types/germinate'
 
   const route = useRoute('traitDetails')
@@ -20,6 +21,11 @@ name: traitDetails
   const traitId = ref<number>()
 
   useBreadcrumbTitle(() => variable.value?.variableName)
+
+  useHelpRegistration({
+    label: 'Trait-based exploration',
+    url: '/user/phenotypes/#trait-based-exploration',
+  })
 
   onMounted(() => {
     if (route && route.params && route.params.id) {

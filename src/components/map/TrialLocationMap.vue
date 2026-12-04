@@ -14,6 +14,7 @@
 <script setup lang="ts">
   import LocationMap from '@/components/map/LocationMap.vue'
   import { apiPostTrialLocations } from '@/plugins/api/trait'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
   import type { ViewTableLocations } from '@/plugins/types/germinate'
 
   import emitter from 'tiny-emitter/instance'
@@ -26,6 +27,11 @@
   const map = useTemplateRef('map')
 
   const tdStore = useTraitDataStore()
+
+  useHelpRegistration({
+    label: 'Trial locations',
+    url: '/user/phenotypes/#trial-locations',
+  })
 
   function update () {
     if (!tdStore.storeDatasetIds || tdStore.storeDatasetIds.length === 0) {

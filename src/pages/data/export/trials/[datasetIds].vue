@@ -140,6 +140,7 @@ name: exporTrials
   import emitter from 'tiny-emitter/instance'
 
   import { useRouteUpdate } from '@/plugins/composables/useRouteUpdate'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
   const { updateRouter } = useRouteUpdate()
 
   type TabType = 'overview' | 'matrix' | 'comparison' | 'table' | 'locations' | 'timeseries' | 'export'
@@ -170,6 +171,11 @@ name: exporTrials
   const trialTimepointsAvailable = ref(false)
 
   useBreadcrumbIcon(() => datasetTypes.trials.path)
+
+  useHelpRegistration({
+    label: 'Trial-based exploration',
+    url: '/user/phenotypes/#trial-based-exploration',
+  })
 
   const hasFileResources = computed(() => tdStore.storeDatasets.some(ds => ds.fileresourceIds && ds.fileresourceIds.length > 0))
 

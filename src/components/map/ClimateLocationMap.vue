@@ -7,11 +7,17 @@
 <script setup lang="ts">
   import LocationMap from '@/components/map/LocationMap.vue'
   import { apiPostClimateLocations } from '@/plugins/api/climate'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
   import type { ViewTableLocations } from '@/plugins/types/germinate'
 
   import emitter from 'tiny-emitter/instance'
 
   const cdStore = useClimateDataStore()
+
+  useHelpRegistration({
+    url: '/user/environment/#climate-locations',
+    label: 'Environmental data locations',
+  })
 
   const locations = ref<ViewTableLocations[]>([])
   const map = useTemplateRef('map')

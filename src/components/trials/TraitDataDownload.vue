@@ -73,6 +73,7 @@
   import { apiPostTableExport } from '@/plugins/api/misc'
   import type { AxiosResponse } from 'axios'
   import { mdiDownload, mdiFormatListGroup, mdiTableColumnWidth } from '@mdi/js'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
 
   const compProps = defineProps<{
     max?: number
@@ -80,6 +81,11 @@
 
   const store = useCoreStore()
   const tdStore = useTraitDataStore()
+
+  useHelpRegistration({
+    label: 'Trait data download',
+    url: '/user/phenotypes/#data-download',
+  })
 
   const selectedTraits = ref<ViewTableTraits[]>([])
   const selectedGroups = ref<ViewTableGroups[]>([])

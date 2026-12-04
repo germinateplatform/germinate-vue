@@ -34,8 +34,14 @@ name: groups
 
 <script setup lang="ts">
   import { apiPostGroupTable } from '@/plugins/api/group'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
   import { FilterComparator, FilterOperator, type FilterGroup, type PaginatedRequest } from '@/plugins/types/germinate'
   import { groupTypes } from '@/plugins/util/types'
+
+  useHelpRegistration({
+    url: '/user/lists-groups/#working-with-groups',
+    label: 'Working with groups',
+  })
 
   const selectedGroupType = ref<string>()
 

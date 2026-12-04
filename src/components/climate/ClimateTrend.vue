@@ -61,6 +61,7 @@
   import type { Data, Layout } from 'plotly.js'
   import { DEFAULT_PLOTLY_CONFIG, uuidv4, type DownloadBlob } from '@/plugins/util'
   import { getColor } from '@/plugins/util/colors'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
 
   const compProps = defineProps<{
     max?: number
@@ -68,6 +69,11 @@
 
   const store = useCoreStore()
   const cdStore = useClimateDataStore()
+
+  useHelpRegistration({
+    url: '/user/environment/#data-trends',
+    label: 'Environmental data trends',
+  })
 
   const id = ref('trend-' + uuidv4())
   const loading = ref(false)

@@ -73,6 +73,7 @@
   import { apiPostTableExport } from '@/plugins/api/misc'
   import type { AxiosResponse } from 'axios'
   import { mdiDownload, mdiFormatListGroup, mdiTableColumnWidth } from '@mdi/js'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
 
   const compProps = defineProps<{
     max?: number
@@ -80,6 +81,11 @@
 
   const store = useCoreStore()
   const cdStore = useClimateDataStore()
+
+  useHelpRegistration({
+    url: '/user/environment/#data-download',
+    label: 'Environmental data download',
+  })
 
   const selectedClimates = ref<ViewTableClimates[]>([])
   const selectedGroups = ref<ViewTableGroups[]>([])

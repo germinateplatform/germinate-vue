@@ -198,6 +198,10 @@ p {
   transform: rotate(90deg);
 }
 
+.mdi-flip-v {
+  transform: scaleY(-1);
+}
+
 .v-window {
   overflow: unset !important;
 }

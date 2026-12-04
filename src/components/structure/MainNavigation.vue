@@ -305,7 +305,7 @@
 
 /* Deep selector to match Vuetify's compact list item inner text padding */
 .search-input-wrapper :deep(.v-field__field) {
-  padding-inline-start: 26px;
+  padding-inline-start: 14px;
 }
 
 .py-05 {

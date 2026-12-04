@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ViewTableTraitsScaleDatatype, type TrialsExportDatasetRequest, type ViewTableGroups, type ViewTableTraits, type ViewTableTrialsData } from '@/plugins/types/germinate'
+  import type { TrialsExportDatasetRequest, ViewTableGroups, ViewTableTraits, ViewTableTrialsData } from '@/plugins/types/germinate'
   import type { GroupSelectionType } from '@/components/widgets/selections/GroupSelection.vue'
   import { apiPostTrialsDataTable } from '@/plugins/api/trait'
   import { MAX_JAVA_INTEGER } from '@/plugins/api/base'
@@ -48,6 +48,7 @@
   import emitter from 'tiny-emitter/instance'
   import TraitStatsChart from '@/components/charts/TraitStatsChart.vue'
   import { mdiArrowRightBox } from '@mdi/js'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
 
   const compProps = defineProps<{
     max?: number
@@ -55,6 +56,11 @@
 
   const store = useCoreStore()
   const tdStore = useTraitDataStore()
+
+  useHelpRegistration({
+    label: 'Trait data statistics',
+    url: '/user/phenotypes/#data-statistics',
+  })
 
   const traitStatsChart = useTemplateRef('traitStatsChart')
 

@@ -155,6 +155,35 @@
         </v-file-upload>
 
         <v-card
+          v-if="hasMissingSheets"
+          :title="$t('pageDataUploadMissingSheetsTitle')"
+          class="mb-5"
+        >
+          <template #text>
+            <v-alert class="mb-3" :icon="mdiAlert" :text="$t('pageDataUploadMissingSheetsText')" color="warning" variant="tonal" />
+
+            <div
+              v-for="(group, index) in missingSheets"
+              :key="`missing-sheet-${index}`"
+            >
+              <v-breadcrumbs
+                :items="group"
+                class="my-0 py-2"
+                :divider="$t('genericOr')"
+              >
+                <template #item="{ item }">
+                  <v-chip label :text="item.title">
+                    <template #prepend>
+                      <v-icon start :icon="mdiTabRemove" class="mdi-flip-v" />
+                    </template>
+                  </v-chip>
+                </template>
+              </v-breadcrumbs>
+            </div>
+          </template>
+        </v-card>
+
+        <v-card
           v-if="xlsxLocations && xlsxLocations.length > 0"
           :title="$t('pageDataUploadLocationTitle')"
           class="mb-5"
@@ -202,11 +231,12 @@ name: importUpload
   import { DataOrientation, FilterComparator, FilterOperator, UserType, type ViewTableLocations, type ViewTableDatasets } from '@/plugins/types/germinate'
   import { getTemplateColor } from '@/plugins/util/colors'
   import { type DatasetState, datasetStates, templateImportTypes, type TemplateImportType } from '@/plugins/util/types'
-  import { mdiFile, mdiFileDocument, mdiFileExcel, mdiFolderZip, mdiFileUpload, mdiHelpCircle, mdiRefresh, mdiUpload, mdiAlert } from '@mdi/js'
+  import { mdiFile, mdiFileDocument, mdiFileExcel, mdiFolderZip, mdiFileUpload, mdiHelpCircle, mdiRefresh, mdiUpload, mdiAlert, mdiTabRemove } from '@mdi/js'
   import { read, utils } from 'xlsx'
 
   import emitter from 'tiny-emitter/instance'
   import { dmsToDecimal } from '@/plugins/util/formatting'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
 
   definePage({
     meta: {
@@ -227,6 +257,12 @@ name: importUpload
   const selectedFile = ref<File>()
   const xlsxLocations = ref<ViewTableLocations[]>([])
   const locationsConfirmed = ref(false)
+  const missingSheets = ref<string[][]>([])
+
+  useHelpRegistration({
+    url: '/user/data-import/',
+    label: 'Data Import & Templates',
+  })
 
   const selectedNestedTab = computed(() => selectedSubTab.value || selectedTab.value)
 
@@ -248,8 +284,14 @@ name: importUpload
     return [...tabGroups.value.keys()].map(g => templateImportTypes[g])
   })
 
+  const hasMissingSheets = computed(() => missingSheets.value && missingSheets.value.length > 0)
+
   const canContinue = computed(() => {
     const tab = selectedSubTab.value || selectedTab.value
+
+    if (hasMissingSheets.value) {
+      return false
+    }
 
     if (!locationsValid.value) {
       return false
@@ -338,6 +380,21 @@ name: importUpload
   watch(selectedFile, async newValue => {
     if (newValue instanceof File) {
       locationsConfirmed.value = false
+
+      try {
+        const fileBuffer = await newValue.arrayBuffer()
+        const data = read(fileBuffer, { bookSheets: true })
+        const sheets = new Set(data.SheetNames)
+
+        const requiredSheets = selectedTab.value?.requiredSheets ?? []
+
+        missingSheets.value = requiredSheets.filter(rs => !rs.some(rss => sheets.has(rss)))
+      } catch {
+        // It's not an excel sheet
+        console.log('not excel')
+        missingSheets.value = []
+      }
+
       if (selectedTab.value?.id === 'mcpd') {
         const fileBuffer = await newValue.arrayBuffer()
         const data = read(fileBuffer, { type: 'array', cellDates: false })

@@ -108,6 +108,7 @@
 </template>
 
 <script lang="ts" setup>
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
   import { downloadBlob, downloadSvgsFromContainer, type DownloadBlob } from '@/plugins/util'
   import { getDateTimeString, getNumberWithSuffix } from '@/plugins/util/formatting'
 
@@ -115,6 +116,12 @@
   import Plotly, { type Layout } from 'plotly.js/lib/core'
 
   const emit = defineEmits(['update:loading', 'force-redraw', 'download-png-manually'])
+
+  useHelpRegistration({
+    key: 'data-visualization',
+    label: 'Germinate Visualizations',
+    url: '/user/ui/#visualizations',
+  })
 
   // 1. Define and export the interface matching your defineExpose layout
   export interface BaseChartExposed {

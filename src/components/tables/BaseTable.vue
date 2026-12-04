@@ -283,7 +283,7 @@
 </template>
 
 <script setup lang="ts" generic="T">
-  import { type ViewTableGroups, type FilterGroup, type PaginatedResult, type Grouptypes, FilterOperator, FilterComparator, type PaginatedRequest } from '@/plugins/types/germinate'
+  import { type ViewTableGroups, type FilterGroup, type PaginatedResult, type Grouptypes, FilterOperator, FilterComparator, type PaginatedRequest, AuthenticationMode } from '@/plugins/types/germinate'
   import type { AxiosResponse } from 'axios'
   import type { DataTableHeader, DataTableSortItem } from 'vuetify'
   import { getDateTimeString } from '@/plugins/util/formatting'
@@ -845,6 +845,10 @@
       useHelpRegistration({
         label: 'Item marking',
         url: '/user/lists-groups/#table-marking',
+      })
+      useHelpRegistration({
+        label: 'Working with Lists',
+        url: '/user/lists-groups/#working-with-lists',
       })
     }
   })

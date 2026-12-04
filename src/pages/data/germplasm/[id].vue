@@ -52,7 +52,7 @@ name: passport
   })
   useHelpRegistration({
     label: 'Germplasm & Passport Data',
-    url: '/user/germplasm/',
+    url: '/user/germplasm/#passport',
   })
 
   const route = useRoute('passport')

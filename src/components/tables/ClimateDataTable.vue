@@ -53,6 +53,7 @@
   import { mdiWeatherPartlySnowyRainy } from '@mdi/js'
   import { dataTypes, locationTypes } from '@/plugins/util/types'
   import type { BaseTableProps } from '@/plugins/types/BaseTableProps'
+  import { useHelpRegistration } from '@/plugins/composables/useHelp'
 
   const compProps = defineProps<Pick<BaseTableProps<ViewTableClimateData>, 'sortBy' | 'getData' | 'getIds' | 'download' | 'filterOn' | 'selectionType' | 'displayType' | 'headerIconColor'>>()
 
@@ -61,6 +62,11 @@
   const baseTable = useTemplateRef('baseTable')
   const { t } = useI18n()
   const bottomVisible = ref(false)
+
+  useHelpRegistration({
+    url: '/user/environment/#data-table',
+    label: 'Environmental data table',
+  })
 
   function showVariableInfo (climateId: number) {
     selectedClimateId.value = climateId
