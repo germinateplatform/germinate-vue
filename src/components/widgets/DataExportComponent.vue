@@ -1,8 +1,13 @@
 <template>
-  <v-container fluid>
+  <div>
     <div v-if="datasetType">
       <!-- Table showing all datasets of the type -->
-      <DatasetTable :get-data="getData" :get-ids="getIds" :download="downloadTable" :filter-on="filterOn" :selection-type="selectionMode" class="mb-3" ref="datasetTable" @selection-changed="setSelection" />
+      <DatasetTable :filter-on="filterOn" :selection-type="selectionMode" class="mb-3" ref="datasetTable" @selection-changed="setSelection" v-bind="{ ...$attrs, ...compProps }">
+        <!-- Pass on all named slots -->
+        <template v-for="slot in Object.keys($slots)" #[slot]="slotProps">
+          <slot :name="slot" v-bind="slotProps" />
+        </template>
+      </DatasetTable>
       <!-- Continue button -->
       <v-btn color="primary" @click="checkLicenses" :disabled="!canContinue" :prepend-icon="mdiArrowRightBox" :text="$t('buttonNext')" />
     </div>
@@ -18,20 +23,21 @@
         :color="dsType.color()"
       />
     </div>
-  </v-container>
+  </div>
 </template>
 
 <script setup lang="ts">
   import { MAX_JAVA_INTEGER } from '@/plugins/api/base'
   import { apiPostDatasetTable, apiPostDatasetTableIds, apiPostLicenseTable } from '@/plugins/api/dataset'
   import { Pages } from '@/plugins/pages'
-  import { FilterComparator, FilterOperator, type FilterGroup, type PaginatedRequest } from '@/plugins/types/germinate'
+  import { FilterComparator, FilterOperator, type FilterGroup, type PaginatedRequest, type PaginatedResult, type ViewTableDatasets } from '@/plugins/types/germinate'
   import { TableSelectionType } from '@/plugins/types/TableSelectionType'
   import { datasetTypes, type DatasetType } from '@/plugins/util/types'
   import { mdiArrowRightBox } from '@mdi/js'
   import { useBreadcrumbIcon, useBreadcrumbTitle } from '@/plugins/composables/breadcrumbs'
 
   import emitter from 'tiny-emitter/instance'
+  import type { AxiosResponse } from 'axios'
   import { apiPostTableExport } from '@/plugins/api/misc'
 
   const { t } = useI18n()
@@ -39,9 +45,19 @@
   const router = useRouter()
   const store = useCoreStore()
 
-  const compProps = defineProps<{
+  const compProps = withDefaults(defineProps<{
     datasetType?: string
-  }>()
+    headerIcon?: string
+    headerIconColor?: string
+    headerTitle?: string
+    getData?: { (options: PaginatedRequest): Promise<AxiosResponse<PaginatedResult<ViewTableDatasets[]>>> }
+    getIds?: { (options: PaginatedRequest): Promise<AxiosResponse<PaginatedResult<number[]>>> }
+    download?: { (options: PaginatedRequest): Promise<AxiosResponse<Blob>> }
+  }>(), {
+    getData: getDataFallback,
+    getIds: getIdsFallback,
+    download: downloadTableFallback,
+  })
 
   const selectedDatasets = ref<number[]>([])
 
@@ -90,16 +106,6 @@
     return result
   })
 
-  function getData (data: PaginatedRequest) {
-    return apiPostDatasetTable(data)
-  }
-  function getIds (data: PaginatedRequest) {
-    return apiPostDatasetTableIds(data)
-  }
-  function downloadTable (data: PaginatedRequest) {
-    const filter = { filters: data.filters } as PaginatedRequest
-    return apiPostTableExport(filter, 'dataset')
-  }
   function setSelection (selectedIds: number[]) {
     selectedDatasets.value = selectedIds
   }
@@ -168,5 +174,18 @@
         router.push(Pages.getPath(Pages.exportPedigrees, selectedDatasets.value.join(',')))
         break
     }
+  }
+</script>
+
+<script lang="ts">
+  function getDataFallback (data: PaginatedRequest) {
+    return apiPostDatasetTable(data)
+  }
+  function getIdsFallback (data: PaginatedRequest) {
+    return apiPostDatasetTableIds(data)
+  }
+  function downloadTableFallback (data: PaginatedRequest) {
+    const filter = { filters: data.filters } as PaginatedRequest
+    return apiPostTableExport(filter, 'dataset')
   }
 </script>

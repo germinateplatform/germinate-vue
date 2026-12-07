@@ -1,5 +1,7 @@
 <template>
-  <DataExportComponent :dataset-type="datasetType" />
+  <v-container fluid>
+    <DataExportComponent :dataset-type="datasetType" :header-icon="datasetType ? datasetTypes[datasetType].path : mdiDatabase" :header-title="$t('pageDatasetsTitle')" />
+  </v-container>
 </template>
 
 <route lang="yaml">
@@ -8,6 +10,7 @@ name: exportType
 
 <script setup lang="ts">
   import { datasetTypes } from '@/plugins/util/types'
+  import { mdiDatabase } from '@mdi/js'
 
   const route = useRoute('exportType')
 

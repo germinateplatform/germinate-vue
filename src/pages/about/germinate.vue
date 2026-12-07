@@ -74,22 +74,25 @@
               <v-col cols="12" lg="8">
                 <div class="text-headline-small mb-1 font-weight-bold d-flex align-center">
                   <span class="me-3">{{ member.name }}</span>
-                  <a
-                    v-for="link in member.links"
-                    :key="`team-member-${member.name}-${link.title}`"
-                    :href="link.href"
-                    class="d-inline-flex text-decoration-none me-1" rel="noopener" target="_blank"
-                  >
-                    <v-icon size="small" :icon="link.path" v-tooltip:bottom="link.title" />
-                  </a>
                 </div>
 
-                <div class="text-subtitle d-flex align-center my-2">
-                  <v-icon :color="getTemplateColor(1)" :icon="mdiBriefcaseVariant" class="me-2" /> {{ member.job() }}
-                </div>
-                <div class="text-subtitle d-flex align-start my-2">
-                  <v-icon :color="getTemplateColor(2)" :icon="mdiInformation" class="me-2" /> {{ member.about() }}
-                </div>
+                <v-list slim bg-color="surface-variant" class="text-wrap">
+                  <v-list-item :title="member.job()" :prepend-icon="mdiBriefcaseVariant" />
+                  <v-list-item :title="member.about()" :prepend-icon="mdiInformation" />
+                  <v-list-item :prepend-icon="mdiOpenInNew">
+                    <v-chip-group column>
+                      <v-chip
+                        label
+                        v-for="link in member.links"
+                        :key="`team-member-${member.name}-${link.title}`"
+                        :href="link.href"
+                        rel="noopener" target="_blank"
+                        :prepend-icon="link.path"
+                        :text="link.title"
+                      />
+                    </v-chip-group>
+                  </v-list-item>
+                </v-list>
               </v-col>
             </v-row>
           </v-card>
@@ -100,7 +103,7 @@
       <div v-html="$t('pageAboutGerminateTeamOthersText')" />
 
       <h2 class="mt-10 mb-3">{{ $t('pageAboutGerminateLocationTitle') }}<small class="text-muted"> - {{ $t('pageAboutGerminateLocationSubtitle') }}</small></h2>
-      <LocationMap :show-links="false" :locations="[location]" class="mb-5" />
+      <LocationMap :show-links="false" :show-edit="false" :locations="[location]" class="mb-5" />
 
       <template v-if="store.storeServerSettings?.donationsSectionEnabled">
         <h2 class="mt-10 mb-3">{{ $t('pageAboutGerminateDonationsTitle') }}<small class="text-muted"> - {{ $t('pageAboutGerminateDonationsSubtitle') }}</small></h2>
@@ -135,7 +138,7 @@ name: aboutGerminate
   import { getTemplateColor } from '@/plugins/util/colors'
   import emitter from 'tiny-emitter/instance'
   import { useDisplay } from 'vuetify'
-  import { mdiBriefcaseVariant, mdiCalendar, mdiEarth, mdiFileDocument, mdiGithub, mdiGlasses, mdiInformation, mdiInformationOutline, mdiTag, mdiTwitter, mdiWeb } from '@mdi/js'
+  import { mdiBriefcaseVariant, mdiCalendar, mdiEarth, mdiFileDocument, mdiGithub, mdiGlasses, mdiInformation, mdiInformationOutline, mdiOpenInNew, mdiTag, mdiTwitter, mdiWeb } from '@mdi/js'
 
   const { t } = useI18n()
   const { lg } = useDisplay()

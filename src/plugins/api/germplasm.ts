@@ -97,6 +97,12 @@ export function apiPostGermplasmDatasetTable (germplasmId: number, queryData: Pa
   return authAxios({ url: `germplasm/${germplasmId}/dataset`, method: 'POST', data: queryData, success: onSuccess, error: onError })
 }
 
+export function apiPostGermplasmDatasetTableIds (germplasmId: number, queryData: PaginatedRequest, onSuccess?: GerminateResponseHandler<PaginatedResult<number[]>>, onError?: ErrorHandler) {
+  delete queryData.orderBy
+  delete queryData.ascending
+  return authAxios({ url: `germplasm/${germplasmId}/dataset/ids`, method: 'POST', data: queryData, success: onSuccess, error: onError })
+}
+
 export function apiPostGermplasmAttributeTable (queryData: PaginatedRequest, onSuccess?: GerminateResponseHandler<PaginatedResult<ViewTableGermplasmAttributes[]>>, onError?: ErrorHandler) {
   queryData.page -= 1
   return authAxios({ url: 'germplasm/attribute', method: 'POST', data: queryData, success: onSuccess, error: onError })

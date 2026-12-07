@@ -86,13 +86,62 @@
         </v-card-actions>
       </v-card>
 
-      <DatasetTable class="mb-5" header-icon-color="primary" :get-data="getDatasetData" id="datasets" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)">
+      <DataExportComponent
+        class="mb-5"
+        :get-data="getDatasetData"
+        :get-ids="getDatasetIds"
+        :header-icon="datasetTypes.trials.path"
+        dataset-type="trials"
+        header-icon-color="primary"
+        :header-title="$t(datasetTypes.trials.text)"
+        id="datasets" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)"
+      >
+        <template #card-text>
+          <v-card-text>
+            <p v-html="$t('pagePassportDatasetTrialsText')" />
+          </v-card-text>
+        </template>
+      </DataExportComponent>
+
+      <DataExportComponent
+        class="mb-5"
+        :get-data="getDatasetData"
+        :get-ids="getDatasetIds"
+        :header-icon="datasetTypes.genotype.path"
+        dataset-type="genotype"
+        header-icon-color="primary"
+        :header-title="$t(datasetTypes.genotype.text)"
+      >
+        <template #card-text>
+          <v-card-text>
+            <p v-html="$t('pagePassportDatasetGenotypeText')" />
+          </v-card-text>
+        </template>
+      </DataExportComponent>
+
+      <DataExportComponent
+        class="mb-5"
+        :get-data="getDatasetData"
+        :get-ids="getDatasetIds"
+        :header-icon="datasetTypes.pedigree.path"
+        dataset-type="pedigree"
+        header-icon-color="primary"
+        :header-title="$t(datasetTypes.pedigree.text)"
+      >
+        <template #card-text>
+          <v-card-text>
+            <p v-html="$t('pagePassportDatasetPedigreeText')" />
+          </v-card-text>
+        </template>
+      </DataExportComponent>
+
+      <!-- <DatasetTable class="mb-5" header-icon-color="primary" :get-data="getDatasetData">
         <template #card-text>
           <v-card-text>
             <p v-html="$t('pagePassportDatasetText')" />
           </v-card-text>
         </template>
-      </DatasetTable>
+      </DatasetTable> -->
       <PedigreeDefinitionTable class="mb-5" header-icon-color="primary" :get-data="getPedigreedefinitionData" :filter-on="pedigreeDefinitionFilter" id="pedigree" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)">
         <template #card-text>
           <v-card-text>
@@ -172,12 +221,12 @@
 
 <script setup lang="ts">
   import ScrollSpy from '@/components/widgets/ScrollSpy.vue'
-  import { apiPostEntityTable, apiPostGermplasmAttributeTable, apiPostGermplasmDatasetTable, apiPostGermplasmGroupTable, apiPostGermplasmTable, apiPostPedigreedefinitionTable, apiPostPedigreeTable } from '@/plugins/api/germplasm'
+  import { apiPostEntityTable, apiPostGermplasmAttributeTable, apiPostGermplasmDatasetTable, apiPostGermplasmDatasetTableIds, apiPostGermplasmGroupTable, apiPostGermplasmTable, apiPostPedigreedefinitionTable, apiPostPedigreeTable } from '@/plugins/api/germplasm'
   import { FilterComparator, type FilterGroup, FilterOperator, type PaginatedRequest, PublicationdataReferenceType, type ViewTableGermplasm, type ViewTableGroups, type ViewTableLocations } from '@/plugins/types/germinate'
   import McpdInfo from '@/components/germplasm/McpdInfo.vue'
   import ExternalLinks from '@/components/widgets/ExternalLinks.vue'
   import InstitutionTable from '@/components/tables/InstitutionTable.vue'
-  import { entityTypes } from '@/plugins/util/types'
+  import { datasetTypes, entityTypes } from '@/plugins/util/types'
   import PublicationTable from '@/components/tables/PublicationTable.vue'
   import { lookupDoiInformation } from '@/plugins/util'
   import PedigreeDefinitionTable from '@/components/tables/PedigreeDefinitionTable.vue'
@@ -375,6 +424,9 @@
   }
   function getDatasetData (data: PaginatedRequest) {
     return apiPostGermplasmDatasetTable(germplasm.value?.germplasmId || -1, data)
+  }
+  function getDatasetIds (data: PaginatedRequest) {
+    return apiPostGermplasmDatasetTableIds(germplasm.value?.germplasmId || -1, data)
   }
   function getInstitutionData (data: PaginatedRequest) {
     return apiPostGermplasmInstitutionTable(germplasm.value?.germplasmId || -1, data)

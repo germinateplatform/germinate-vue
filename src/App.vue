@@ -261,7 +261,8 @@ svg.g-svg {
 }
 
 .text-wrap .v-card-subtitle,
-.text-wrap .v-list-item-subtitle {
+.text-wrap .v-list-item-subtitle,
+.text-wrap .v-list-item-title {
   text-wrap: wrap;
   line-clamp: unset;
   -webkit-line-clamp: unset;
