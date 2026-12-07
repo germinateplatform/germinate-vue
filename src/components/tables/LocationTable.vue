@@ -3,7 +3,6 @@
   <BaseTable
     ref="baseTable"
     :headers="headers"
-    :show-details="false"
     item-key="locationId"
     table-key="locations"
     marked-item-type="locations"

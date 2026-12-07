@@ -4,7 +4,6 @@
     <BaseTable
       ref="baseTable"
       :headers="headers"
-      :show-details="false"
       :selection-type="TableSelectionType.all"
       item-key="projectId"
       table-key="projects"
@@ -43,8 +42,10 @@
       </template>
 
       <template #item.projectActions="{ item }" v-if="store.storeUserIsDataCurator">
-        <v-icon class="mx-1" color="info" :icon="mdiPencil" @click="editItem(item)" />
-        <v-icon class="mx-1" color="error" :icon="mdiDelete" @click="deleteItem(item)" />
+        <div class="btn-set-container d-inline-flex flex-wrap ga-1 ma-1 rounded-md">
+          <v-btn size="x-small" rounded="md" variant="tonal" color="info" :icon="mdiSquareEditOutline" @click="editItem(item)" />
+          <v-btn size="x-small" rounded="md" variant="tonal" color="error" :icon="mdiDelete" @click="deleteItem(item)" />
+        </div>
       </template>
 
       <template #card-item="{ item, isSelected, toggleItem }">
@@ -87,7 +88,7 @@
               </template>
 
               <v-list slim>
-                <v-list-item :prepend-icon="mdiPencil" @click="editItem(item)" :title="$t('buttonEdit')" />
+                <v-list-item :prepend-icon="mdiSquareEditOutline" @click="editItem(item)" :title="$t('buttonEdit')" />
                 <v-list-item base-color="error" :prepend-icon="mdiDelete" @click="deleteItem(item)" :title="$t('buttonDelete')" />
               </v-list>
             </v-menu>
@@ -122,7 +123,6 @@
   import { TableSelectionType } from '@/plugins/types/TableSelectionType'
   import type { ExtendedDataTableHeader, ExtendedViewTableProjects } from '@/plugins/types/client'
   import type { ViewTableProjects } from '@/plugins/types/germinate'
-  // import AddEditProjectModal from '@/components/modals/AddEditProjectModal.vue'
   import GenericAddEditFormModal from '@/components/modals/GenericAddEditFormModal.vue'
   import { apiPatchProject, apiPostProject, apiDeleteProject } from '@/plugins/api/project'
   import { Pages } from '@/plugins/pages'
@@ -130,7 +130,7 @@
   import { getImageUrlById } from '@/plugins/util/image'
 
   import emitter from 'tiny-emitter/instance'
-  import { mdiCheckboxBlankOutline, mdiCheckboxMarked, mdiClipboardList, mdiCog, mdiDelete, mdiMenuDown, mdiOpenInNew, mdiPencil, mdiPlus } from '@mdi/js'
+  import { mdiCheckboxBlankOutline, mdiCheckboxMarked, mdiClipboardList, mdiCog, mdiDelete, mdiMenuDown, mdiOpenInNew, mdiPlus, mdiSquareEditOutline } from '@mdi/js'
   import type { BaseTableProps } from '@/plugins/types/BaseTableProps'
 
   const compProps = defineProps<Pick<BaseTableProps<ViewTableProjects>, 'getData' | 'getIds'>>()
@@ -355,5 +355,8 @@
 .table-image {
   max-height: 150px;
   object-fit: contain;
+}
+.btn-set-container {
+  min-width: 68px;
 }
 </style>

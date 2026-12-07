@@ -3,7 +3,6 @@
   <BaseTable
     ref="baseTable"
     :headers="headers"
-    :show-details="false"
     item-key="collaboratorId"
     table-key="collaborators"
     :header-icon="mdiAccountMultiple"

@@ -3,7 +3,6 @@
   <BaseTable
     ref="baseTable"
     :headers="headers"
-    :show-details="false"
     item-key="markerId"
     table-key="markers"
     marked-item-type="markers"

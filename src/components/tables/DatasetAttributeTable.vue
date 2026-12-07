@@ -3,7 +3,6 @@
   <BaseTable
     ref="baseTable"
     :headers="headers"
-    :show-details="false"
     item-key="datasetId"
     table-key="datasetAttributes"
     :header-icon="mdiFileDocument"

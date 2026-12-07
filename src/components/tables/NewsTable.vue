@@ -4,7 +4,6 @@
     <BaseTable
       ref="baseTable"
       :headers="headers"
-      :show-details="false"
       supports-grid-cards
       item-key="newsId"
       table-key="news"

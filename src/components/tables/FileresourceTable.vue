@@ -5,7 +5,6 @@
       ref="baseTable"
       :headers="headers"
       :forced-filters="forcedFilters"
-      :show-details="false"
       item-key="fileresourceId"
       table-key="fileresources"
       :header-icon="mdiFileDownload"

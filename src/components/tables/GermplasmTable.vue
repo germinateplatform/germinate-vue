@@ -8,7 +8,6 @@
     table-key="germplasm"
     marked-item-type="germplasm"
     :header-icon="mdiSprout"
-    :show-details="true"
     :header-title="$t('pageGermplasmTitle')"
     @filter-cleared="emit('filter-cleared')"
     v-bind="{ ...$attrs, ...compProps }"
@@ -85,7 +84,7 @@
     <template #item.institutions="{ item, value }">
       <div class="d-flex align-center pa-2" v-if="item.institutions && item.institutions.length > 0">
         <span :title="value" v-if="value">{{ truncateAfterWords(value, 6) }}</span>
-        <a href="#" class="ms-2 table-icon-link" @click.prevent="showInstitutionModal(item)" v-if="isTruncatedAfterWords(value, 6)">
+        <a href="#" class="ms-2 table-icon-link" @click.prevent="showDetailsModal('institutions', item)" v-if="isTruncatedAfterWords(value, 6)">
           <v-icon :icon="mdiPageNext" />
         </a>
       </div>
@@ -135,7 +134,7 @@
     </template>
 
     <template #item.imageCount="{ item }">
-      <v-chip label :text="item.imageCount" :disabled="(item.imageCount ?? 0) < 1" :prepend-icon="mdiCamera" @click="showImageModal(item)" />
+      <v-chip label :text="item.imageCount" :disabled="(item.imageCount ?? 0) < 1" :prepend-icon="mdiCamera" @click="showDetailsModal('images', item)" />
     </template>
 
     <template #item.pdci="{ item }">
@@ -145,32 +144,9 @@
       </div>
     </template>
 
-    <template #item.data-table-expand="{ item, internalItem, toggleExpand }">
-      <v-chip label @click="toggleExpand(internalItem)" v-if="item.latitude && item.longitude" :prepend-icon="mdiMapMarker" v-tooltip:top="$t('tableTooltipGermplasmLocation')" :text="item.location" />
+    <template #item.location="{ item }">
+      <v-chip label @click="showDetailsModal('location', item)" v-if="item.latitude && item.longitude" :prepend-icon="mdiMapMarker" v-tooltip:top="$t('tableTooltipGermplasmLocation')" :text="item.location" />
       <v-chip label :prepend-icon="mdiMapMarker" :text="item.location" v-else-if="item.location" />
-    </template>
-
-    <template #expanded-row="{ columns, item }">
-      <tr>
-        <td :colspan="columns.length" class="pa-0">
-          <v-sheet class="expanded-row-sticky">
-            <LocationMap
-              :rounded="false"
-              :locations="[{
-                locationId: item.locationId,
-                locationType: 'collectingsites',
-                locationLatitude: item.latitude,
-                locationLongitude: item.longitude,
-                locationName: item.location,
-                countryCode2: item.countryCode,
-                countryName: item.countryName,
-                isPrecise: item.isPrecise ?? true,
-              }]"
-              @location-updated="baseTable?.refresh()"
-            />
-          </v-sheet>
-        </td>
-      </tr>
     </template>
 
     <!-- Pass on all named slots -->
@@ -179,6 +155,21 @@
     </template>
 
     <template #bottom-sheet-content>
+      <LocationMap
+        :rounded="false"
+        :locations="[{
+          locationId: selectedGermplasm.locationId,
+          locationType: 'collectingsites',
+          locationLatitude: selectedGermplasm.latitude,
+          locationLongitude: selectedGermplasm.longitude,
+          locationName: selectedGermplasm.location,
+          countryCode2: selectedGermplasm.countryCode,
+          countryName: selectedGermplasm.countryName,
+          isPrecise: selectedGermplasm.isPrecise ?? true,
+        }]"
+        @location-updated="baseTable?.refresh()"
+        v-if="selectedGermplasm && bottomSheetType === 'location'"
+      />
       <InstitutionTable :get-data="getInstitutionData" v-if="selectedGermplasm && bottomSheetType === 'institutions'" />
       <Images
         class="mb-5"
@@ -222,12 +213,14 @@
     tableMode: 'base',
   })
 
+  type SelectionType = 'images' | 'institutions' | 'location'
+
   const baseTable = useTemplateRef('baseTable')
   const store = useCoreStore()
   const { t } = useI18n()
   const bottomVisible = ref(false)
   const selectedGermplasm = ref<ViewTableGermplasm>()
-  const bottomSheetType = ref<'images' | 'institutions'>()
+  const bottomSheetType = ref<SelectionType>()
 
   const pdciGradient = ref<string[]>(createColorGradient(getVuetifyColor('muted'), getPrimaryColor(), 10))
 
@@ -251,18 +244,9 @@
     return result
   })
 
-  function showImageModal (item: ViewTableGermplasm) {
+  function showDetailsModal (type: SelectionType, item: ViewTableGermplasm) {
     selectedGermplasm.value = item
-    bottomSheetType.value = 'images'
-
-    nextTick(() => {
-      bottomVisible.value = true
-    })
-  }
-
-  function showInstitutionModal (item: ViewTableGermplasm) {
-    selectedGermplasm.value = item
-    bottomSheetType.value = 'institutions'
+    bottomSheetType.value = type
 
     nextTick(() => {
       bottomVisible.value = true

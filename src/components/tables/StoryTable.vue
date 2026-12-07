@@ -3,7 +3,6 @@
   <BaseTable
     ref="baseTable"
     :headers="headers"
-    :show-details="false"
     item-key="storyId"
     table-key="stories"
     :sort-by="[{ key: 'storyCreatedOn', order: 'desc' }]"

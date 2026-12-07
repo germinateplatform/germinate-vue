@@ -4,7 +4,6 @@
     <BaseTable
       ref="baseTable"
       :headers="headers"
-      :show-details="false"
       item-key="variableId"
       table-key="traits"
       :header-icon="mdiTagMultiple"

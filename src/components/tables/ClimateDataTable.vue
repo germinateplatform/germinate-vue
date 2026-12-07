@@ -9,7 +9,6 @@
     table-key="trialsData"
     marked-item-type="germplasm"
     :header-icon="mdiWeatherPartlySnowyRainy"
-    :show-details="false"
     :header-title="$t('pageDataExportTabDataTable')"
     v-bind="{ ...$attrs, ...compProps }"
   >

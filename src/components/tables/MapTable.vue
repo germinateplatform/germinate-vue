@@ -3,7 +3,6 @@
   <BaseTable
     ref="baseTable"
     :headers="headers"
-    :show-details="false"
     item-key="mapId"
     table-key="maps"
     :header-icon="mdiReorderHorizontal"

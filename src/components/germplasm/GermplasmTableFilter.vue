@@ -11,7 +11,7 @@
       </HintContainer>
     </v-col>
     <v-col>
-      <v-select
+      <v-autocomplete
         :label="$t('tableColumnTaxonomy')"
         :hint="$t('formDescriptionGermplasmTableTaxonomies')"
         :prepend-inner-icon="mdiLan"
@@ -35,7 +35,7 @@
         <template #selection="{ internalItem: item }">
           <v-chip density="compact" :text="item.title" variant="flat" />
         </template>
-      </v-select>
+      </v-autocomplete>
     </v-col>
     <v-col>
       <v-autocomplete

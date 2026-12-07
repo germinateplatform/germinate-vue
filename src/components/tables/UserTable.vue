@@ -4,7 +4,6 @@
     <BaseTable
       ref="baseTable"
       :headers="headers"
-      :show-details="false"
       item-key="id"
       table-key="users"
       :header-icon="mdiAccountMultiple"

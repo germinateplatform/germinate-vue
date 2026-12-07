@@ -6,7 +6,6 @@
       v-model:bottom-sheet-visible="bottomVisible"
       :headers="headers"
       :forced-filters="forcedFilters"
-      :show-details="true"
       item-key="datasetId"
       table-key="datasets"
       :header-icon="mdiDatabase"
@@ -74,7 +73,7 @@
           :text="$t(datasetTypes[item.datasetType].text)"
           v-tooltip:top="(item.datasetType === 'trials' && item.studyDetailsCore !== undefined) ? $t('widgetStudyDetailsTitle') : undefined"
           :link="(item.datasetType === 'trials' && item.studyDetailsCore !== undefined)"
-          @click="(item.datasetType === 'trials' && item.studyDetailsCore !== undefined) ? showStudyDetails(item) : undefined"
+          @click="(item.datasetType === 'trials' && item.studyDetailsCore !== undefined) ? showDetails('studyDetails', item) : undefined"
         >
           <template #append v-if="item.datasetType === 'trials' && item.studyDetailsCore">
             <v-icon end :icon="mdiInformation" />
@@ -82,10 +81,10 @@
         </v-chip>
       </template>
 
-      <template #item.data-table-expand="{ item, internalItem, toggleExpand }">
+      <template #item.locations="{ item }">
         <template v-if="item.locations !== undefined && item.locations !== null && item.locations.length > 0">
           <template v-if="item.locations[0].locationLatitude && item.locations[0].locationLongitude">
-            <v-chip label @click="toggleExpand(internalItem)" :prepend-icon="mdiMapMarker">{{ item.locations.length }}</v-chip>
+            <v-chip label @click="showDetails('locations', item)" :prepend-icon="mdiMapMarker">{{ item.locations.length }}</v-chip>
           </template>
           <v-chip label v-else :prepend-icon="mdiMapMarker">{{ item.locations.length }}</v-chip>
         </template>
@@ -131,34 +130,6 @@
             <v-btn size="x-small" rounded="md" variant="tonal" color="error" :icon="mdiDelete" v-tooltip:top="$t('tableTooltipDatasetDelete')" @click="deleteDataset(item)" v-if="store.storeUserIsDataCurator" />
           </template>
         </div>
-
-        <!-- <v-btn-group variant="tonal">
-          <v-btn size="x-small" color="primary" target="_blank" :href="item.hyperlink" :icon="item.isExternal ? mdiLinkVariant : mdiDatabaseArrowRight" v-tooltip:top="item.isExternal ? $t('datasetExternal') : $t('datasetInternal')" />
-          <v-btn size="x-small" color="primary" :icon="datasetStates[item.datasetState].path" v-tooltip:top="$t(datasetStates[item.datasetState].text)" />
-          <v-btn size="x-small" color="primary" :icon="mdiAttachment" v-tooltip:top="$t('tableColumnDatasetFileresources')" @click="redirectToFileresources(item)" :disabled="(item.fileresourceIds ?? []).length === 0 || !isPageAvailable(Pages.dataResources.name)" />
-          <v-btn size="x-small" color="primary" :icon="mdiAccountMultiple" v-tooltip:top="$t('tableTooltipDatasetCollaborators')" @click="showDetails('collaborators', item)" :disabled="item.collaborators === 0" />
-          <v-btn size="x-small" color="primary" :icon="mdiOfficeBuildingCog" v-tooltip:top="$t('tableTooltipDatasetInstitutions')" @click="showDetails('institutions', item)" :disabled="(item.institutions ?? []).length === 0" />
-          <v-btn size="x-small" color="primary" :icon="mdiFilePlus" v-tooltip:top="$t('tableTooltipDatasetAttributes')" @click="showDetails('attributes', item)" :disabled="((item.attributeData ?? []).length === 0 && item.dublinCore === undefined) || (item.licenseId && !isAccepted(item))" />
-
-          <template v-if="disabled !== true">
-            <v-btn size="x-small" color="primary" :icon="mdiSquareEditOutline" v-tooltip:top="$t('tableTooltipDatasetEdit')" @click="editDataset(item)" v-if="store.storeUserIsDataCurator" />
-            <v-btn size="x-small" color="error" :icon="mdiDelete" v-tooltip:top="$t('tableTooltipDatasetDelete')" @click="deleteDataset(item)" v-if="store.storeUserIsDataCurator" />
-          </template>
-        </v-btn-group> -->
-      </template>
-
-      <template #expanded-row="{ columns, item }">
-        <tr>
-          <td :colspan="columns.length" class="pa-0">
-            <v-sheet class="expanded-row-sticky">
-              <LocationMap
-                :rounded="false"
-                :locations="item.locations"
-                @location-updated="baseTable?.refresh()"
-              />
-            </v-sheet>
-          </td>
-        </tr>
       </template>
 
       <!-- Pass on all named slots -->
@@ -167,6 +138,12 @@
       </template>
 
       <template #bottom-sheet-content>
+        <LocationMap
+          :rounded="false"
+          :locations="selectedDataset.locations ?? []"
+          @location-updated="baseTable?.refresh()"
+          v-if="selectedDataset && visibleDetails === 'locations'"
+        />
         <CollaboratorTable :get-data="getCollaboratorData" v-if="selectedDataset && visibleDetails === 'collaborators'" />
         <InstitutionDatasetTable :get-data="getInstitutionData" :filter-on="institutionFilter" v-if="selectedDataset && visibleDetails === 'institutions'" />
         <AttributeDetails v-if="selectedDataset && visibleDetails === 'attributes'" :dataset="selectedDataset" />
@@ -276,7 +253,7 @@
   const router = useRouter()
   const emit = defineEmits(['license-accepted'])
 
-  type DetailsType = 'collaborators' | 'publications' | 'attributes' | 'studyDetails' | 'tags' | 'institutions' | undefined
+  type DetailsType = 'collaborators' | 'publications' | 'attributes' | 'studyDetails' | 'tags' | 'locations' | 'institutions' | undefined
 
   const store = useCoreStore()
   const baseTable = useTemplateRef('baseTable')
@@ -430,15 +407,6 @@
       }],
     }])
     bottomVisible.value = false
-  }
-
-  function showStudyDetails (item: ViewTableDatasets) {
-    visibleDetails.value = 'studyDetails'
-    selectedDataset.value = item
-
-    nextTick(() => {
-      bottomVisible.value = true
-    })
   }
 
   function addItem () {

@@ -3,7 +3,6 @@
   <BaseTable
     ref="baseTable"
     :headers="headers"
-    :show-details="false"
     item-key="taxonomyId"
     table-key="taxonomies"
     :header-icon="mdiLan"

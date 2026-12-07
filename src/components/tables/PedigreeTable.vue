@@ -3,7 +3,6 @@
   <BaseTable
     ref="baseTable"
     :headers="headers"
-    :show-details="false"
     item-key="pedigreeId"
     table-key="pedigrees"
     :header-icon="mdiFamilyTree"

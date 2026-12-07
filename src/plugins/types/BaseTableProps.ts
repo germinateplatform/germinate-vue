@@ -24,7 +24,6 @@ export interface BaseTableProps<T> {
   forcedFilters?: FilterGroup[]
   ignoreUrlFilter?: boolean
   markedItemType?: MarkedItemType
-  showDetails?: boolean
   storeUrlParameters?: boolean
   bottomSheetVisible?: boolean
   supportsGridCards?: boolean

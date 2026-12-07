@@ -7,7 +7,6 @@
       v-model:bottom-sheet-visible="bottomVisible"
       v-model:bottom-sheet-persistent="bottomPersistent"
       :headers="headers"
-      :show-details="false"
       item-key="imageId"
       table-key="images"
       :header-icon="mdiImageMultiple"

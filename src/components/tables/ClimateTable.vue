@@ -3,7 +3,6 @@
   <BaseTable
     ref="baseTable"
     :headers="headers"
-    :show-details="false"
     item-key="climateId"
     table-key="climates"
     :header-icon="mdiWeatherSnowyRainy"

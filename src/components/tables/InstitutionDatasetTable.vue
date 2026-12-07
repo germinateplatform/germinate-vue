@@ -3,7 +3,6 @@
   <BaseTable
     ref="baseTable"
     :headers="headers"
-    :show-details="false"
     item-key="institutionId"
     table-key="institutiondatasets"
     :header-icon="mdiOfficeBuildingCog"

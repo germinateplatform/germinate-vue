@@ -106,16 +106,11 @@ const germplasmColumns: ExtendedDataTableHeader[] = [{
   visibleInFilter: true,
 }, {
   key: 'location',
-  visibleInTable: false,
+  visibleInTable: true,
   visibleInFilter: true,
   title: 'tableColumnGermplasmLocation',
   dataType: 'string',
   searchable: true,
-}, {
-  key: 'data-table-expand',
-  visibleInFilter: false,
-  title: 'tableColumnGermplasmLocation',
-  dataType: 'string',
 }, {
   key: 'elevation',
   dataType: 'float',
@@ -795,14 +790,9 @@ const datasetColumns: ExtendedDataTableHeader[] = [
     sortable: false,
     title: 'tableColumnDatasetCountryName',
   }, {
-    key: 'data-table-expand',
-    visibleInFilter: false,
-    title: 'tableColumnDatasetLocations',
-    dataType: 'string',
-  }, {
     key: 'locations',
     dataType: 'json',
-    visibleInTable: false,
+    visibleInTable: true,
     title: 'tableColumnDatasetLocations',
     searchable: true,
   }, {

@@ -4,7 +4,6 @@
     <BaseTable
       ref="baseTable"
       :headers="headers"
-      :show-details="false"
       :sort-by="[{ key: 'timestamp', order: 'desc' }]"
       supports-grid-cards
       item-key="id"

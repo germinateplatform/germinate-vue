@@ -4,7 +4,6 @@
     <BaseTable
       ref="baseTable"
       :headers="headers"
-      :show-details="false"
       item-key="commentId"
       table-key="comments"
       :sort-by="[{ key: 'updatedOn', order: 'desc' }]"

@@ -98,7 +98,6 @@
       :search="search"
       :hide-default-footer="componentProps.hideFooter || (totalItems !== -1 && totalItems <= 12 && !$slots.footer && componentProps.download === undefined)"
       :item-value="componentProps.itemId || componentProps.itemKey"
-      :show-expand="showDetails"
       :disable-sort="componentProps.disabled"
       striped="even"
       hover
@@ -324,7 +323,6 @@
   })
 
   const componentProps = withDefaults(defineProps<BaseTableProps<T>>(), {
-    showDetails: false,
     storeUrlParameters: true,
     displayType: 'table',
     hideFooter: false,
@@ -836,7 +834,7 @@
   })
 
   onMounted(() => {
-    localDisplayType.value = store.storeTableDisplayType[componentProps.tableKey] || componentProps.displayType
+    localDisplayType.value = store.storeTableDisplayType?.[componentProps.tableKey] || componentProps.displayType
     if (!localSortByColumns.value || localSortByColumns.value.length === 0) {
       localSortByColumns.value = componentProps.sortBy || []
     }
@@ -875,12 +873,6 @@
   max-height: calc(100vh - 120px); /* Adjust offset based on layout header/padding */
   overflow-y: auto;
   container-type: inline-size;
-}
-
-.base-table:deep(.expanded-row-sticky) {
-  position: sticky;
-  left: 0;
-  width: 100cqw; /* width of the .v-table__wrapper scroll container */
 }
 
 .base-table:deep(.v-data-table__thead) {
