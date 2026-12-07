@@ -2,225 +2,252 @@
   <div>
     <DataWarnings :germplasm-id="germplasmId" v-if="germplasmId" />
 
-    <ScrollSpy :items="scrollSpyItems" :top-gap="topGap" ref="scrollSpy" />
-
     <template v-if="germplasm">
       <h1 class="text-headline-large my-3 d-flex justify-space-between align-center">{{ title }}<v-chip label :prepend-icon="entityTypes[germplasm.entityTypeName].path" :text="$t(entityTypes[germplasm.entityTypeName].text)" :color="entityTypes[germplasm.entityTypeName].color()" /></h1>
       <v-divider class="mb-5" />
       <p>{{ $t('pagePassportText') }}</p>
 
-      <v-row>
-        <v-col cols="12" md="6">
-          <!-- MCPD -->
-          <McpdInfo class="mb-5" :germplasm="germplasm" id="mcpd" v-intersect="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)" />
-        </v-col>
-        <v-col cols="12" md="6">
-          <!-- PDCI -->
-          <v-card class="mb-5" :title="$t('pagePassportPdciTitle')" id="pdci" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)">
-            <template #prepend><v-icon :icon="mdiChartDonut" color="primary" /></template>
-            <template #append><v-icon :icon="mdiHelpCircle" @click="showPdciInfo" /></template>
-            <template #text>
-              <p><strong>{{ $t('pagePassportPdciText', { pdci: germplasm.pdci?.toFixed(2) }) }}</strong></p>
-            </template>
-          </v-card>
-          <!-- Synonyms -->
-          <v-card class="mb-5" :title="$t('pagePassportSynonymsTitle')" v-if="germplasm.synonyms" id="synonyms" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)">
-            <template #prepend><v-icon :icon="mdiTagTextOutline" color="primary" /></template>
-            <template #text>
-              <ul>
-                <li v-for="(synonym, index) in germplasm.synonyms" :key="`germplasm-synonym-${index}`">
-                  {{ synonym }}
-                </li>
-              </ul>
-            </template>
-          </v-card>
-          <!-- Links -->
-          <v-card class="mb-5" :title="$t('pagePassportLinksTitle')" id="links" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)">
-            <template #prepend><v-icon :icon="mdiLinkVariant" color="primary" /></template>
-            <template #text>
-              <ExternalLinks :foreign-id="germplasm.germplasmId" target-table="germinatebase" />
-            </template>
-          </v-card>
-
-          <v-card class="mb-5" title="Humbug" id="humbug">
-            <template #prepend><v-icon :icon="mdiBarcode" color="primary" /></template>
-            <template #text>
-              <v-btn :text="$t('pagePassportGenerateBarcode')" target="_blank" :href="`https://cropgeeks.github.io/humbug/#/import?barcodes=${germplasm.germplasmName}`" />
-            </template>
-          </v-card>
-        </v-col>
-      </v-row>
-
-      <InstitutionTable class="mb-5" header-icon-color="primary" :get-data="getInstitutionData" id="institutions" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)" />
-      <PublicationTable class="mb-5" header-icon-color="primary" :publication-reference-type="PublicationdataReferenceType.germplasm" :publication-reference-id="germplasmId" :get-data="getPublicationData" :filter-on="publicationFilter" id="publications" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)">
-        <template #card-text>
-          <v-card-text>
-            <p v-html="$t('pagePassportPublicationsText')" />
-          </v-card-text>
-        </template>
-      </PublicationTable>
-
-      <v-card v-show="performanceDataCount > 0" class="mb-5" id="performance" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)">
-        <v-toolbar
-          flat
-          density="compact"
-        >
-          <v-toolbar-title class="ms-4"><v-icon size="x-small" start color="primary" :icon="mdiSpeedometer" /> {{ $t('pagePassportTraitStatsTitle') }}</v-toolbar-title>
-        </v-toolbar>
-        <v-card-text>
-          <p>{{ $t('pagePassportTraitStatsText') }}</p>
-
-          <v-expand-transition>
-            <GermplasmTraitStats :germplasm="germplasm" @has-data="(count) => { performanceDataCount = count }" v-if="germplasm" v-show="showPerformance" />
-          </v-expand-transition>
-        </v-card-text>
-
-        <v-card-actions>
-          <v-btn
-            color="primary"
-            :append-icon="showPerformance ? mdiChevronUp : mdiChevronDown"
-            @click="showPerformance = !showPerformance"
-            variant="tonal"
-            :text="$t('buttonToggle')"
-          />
-        </v-card-actions>
-      </v-card>
-
-      <DataExportComponent
-        class="mb-5"
-        :get-data="getDatasetData"
-        :get-ids="getDatasetIds"
-        :header-icon="datasetTypes.trials.path"
-        dataset-type="trials"
-        header-icon-color="primary"
-        :header-title="$t(datasetTypes.trials.text)"
-        id="datasets" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)"
+      <v-tabs
+        :model-value="activeTab"
+        @update:model-value="updateModelValue"
+        color="primary"
+        :items="tabs"
+        center-active
+        grow
       >
-        <template #card-text>
-          <v-card-text>
-            <p v-html="$t('pagePassportDatasetTrialsText')" />
-          </v-card-text>
-        </template>
-      </DataExportComponent>
+        <!-- Leading action item -->
+        <v-tab value="mark">
+          <v-icon :icon="isMarked ? mdiBookmarkCheck : mdiBookmarkOutline" color="primary" />
+        </v-tab>
 
-      <DataExportComponent
-        class="mb-5"
-        :get-data="getDatasetData"
-        :get-ids="getDatasetIds"
-        :header-icon="datasetTypes.genotype.path"
-        dataset-type="genotype"
-        header-icon-color="primary"
-        :header-title="$t(datasetTypes.genotype.text)"
-      >
-        <template #card-text>
-          <v-card-text>
-            <p v-html="$t('pagePassportDatasetGenotypeText')" />
-          </v-card-text>
-        </template>
-      </DataExportComponent>
+        <!-- Regular tabs from :items -->
+        <v-tab
+          v-for="item in tabs"
+          :key="item.value"
+          :value="item.value"
+          :prepend-icon="item.prependIcon"
+          :text="item.text"
+        />
+      </v-tabs>
 
-      <DataExportComponent
-        class="mb-5"
-        :get-data="getDatasetData"
-        :get-ids="getDatasetIds"
-        :header-icon="datasetTypes.pedigree.path"
-        dataset-type="pedigree"
-        header-icon-color="primary"
-        :header-title="$t(datasetTypes.pedigree.text)"
-      >
-        <template #card-text>
-          <v-card-text>
-            <p v-html="$t('pagePassportDatasetPedigreeText')" />
-          </v-card-text>
-        </template>
-      </DataExportComponent>
+      <v-divider class="mb-5" />
 
-      <!-- <DatasetTable class="mb-5" header-icon-color="primary" :get-data="getDatasetData">
-        <template #card-text>
-          <v-card-text>
-            <p v-html="$t('pagePassportDatasetText')" />
-          </v-card-text>
-        </template>
-      </DatasetTable> -->
-      <PedigreeDefinitionTable class="mb-5" header-icon-color="primary" :get-data="getPedigreedefinitionData" :filter-on="pedigreeDefinitionFilter" id="pedigree" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)">
-        <template #card-text>
-          <v-card-text>
-            <p v-html="$t('pagePassportPedigreeText')" />
-          </v-card-text>
-        </template>
-      </PedigreeDefinitionTable>
-      <PedigreeTable class="mb-5" header-icon-color="primary" :get-data="getPedigreeData" :filter-on="pedigreeFilter" />
-
-      <PedigreeChart class="mb-5" header-icon-color="primary" :germplasm="germplasm" v-if="germplasm" />
-
-      <v-card v-if="location" class="mb-5" id="location" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)">
-        <v-toolbar
-          flat
-          density="compact"
-        >
-          <v-toolbar-title class="ms-4"><v-icon size="x-small" start color="primary" :icon="mdiSpeedometer" /> {{ $t('pagePassportLocationTitle') }}</v-toolbar-title>
-        </v-toolbar>
-        <v-card-text>
-          <p>{{ $t('pagePassportLocationText') }}</p>
-        </v-card-text>
-        <LocationMap :locations="[location]" @location-updated="update" :rounded="false" />
-      </v-card>
-
-      <Images
-        class="mb-5"
-        reference-table="germinatebase"
-        :foreign-id="germplasm.germplasmId"
-        header-icon-color="primary"
-        id="images"
-        v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)"
-        v-if="germplasm"
-      />
-
-      <GroupTable class="mb-5" header-icon-color="primary" :get-data="getGroupData" id="groups" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)">
-        <template #card-text>
-          <v-card-text>
-            <p v-html="$t('pagePassportGroupText')" />
-          </v-card-text>
-        </template>
-      </GroupTable>
-
-      <EntityTable class="mb-5" header-icon-color="primary" :get-data="getEntityData" :filter-on="entityFilter" id="entity" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)">
-        <template #card-text>
-          <v-card-text>
-            <p v-html="$t('pagePassportEntityText')" />
-
-            <v-list v-model:opened="entityListOpen">
-              <v-list-group value="accession">
-                <template #activator="{ props }">
-                  <v-list-item v-bind="props" :prepend-icon="mdiCircleMedium" :title="$t(entityTypes['Accession'].text)" />
+      <v-tabs-window v-model="activeTab">
+        <v-tabs-window-item value="mcpd" :eager="visitedTabs.has('mcpd')" :transition="false" :reverse-transition="false">
+          <v-row>
+            <v-col cols="12" md="6">
+              <!-- MCPD -->
+              <McpdInfo class="mb-5" :germplasm="germplasm" />
+            </v-col>
+            <v-col cols="12" md="6">
+              <!-- PDCI -->
+              <v-card class="mb-5" :title="$t('pagePassportPdciTitle')">
+                <template #prepend><v-icon :icon="mdiChartDonut" color="primary" /></template>
+                <template #append><v-icon :icon="mdiHelpCircle" @click="showPdciInfo" /></template>
+                <template #text>
+                  <p><strong>{{ $t('pagePassportPdciText', { pdci: germplasm.pdci?.toFixed(2) }) }}</strong></p>
                 </template>
+              </v-card>
+              <!-- Synonyms -->
+              <v-card class="mb-5" :title="$t('pagePassportSynonymsTitle')" v-if="germplasm.synonyms">
+                <template #prepend><v-icon :icon="mdiTagTextOutline" color="primary" /></template>
+                <template #text>
+                  <ul>
+                    <li v-for="(synonym, index) in germplasm.synonyms" :key="`germplasm-synonym-${index}`">
+                      {{ synonym }}
+                    </li>
+                  </ul>
+                </template>
+              </v-card>
+              <!-- Links -->
+              <v-card class="mb-5" :title="$t('pagePassportLinksTitle')">
+                <template #prepend><v-icon :icon="mdiLinkVariant" color="primary" /></template>
+                <template #text>
+                  <ExternalLinks :foreign-id="germplasm.germplasmId" target-table="germinatebase" />
+                </template>
+              </v-card>
 
-                <v-list-group value="plantplot">
-                  <template #activator="{ props }">
-                    <v-list-item v-bind="props" :prepend-icon="mdiSubdirectoryArrowRight" :title="$t(entityTypes['Plant/Plot'].text)" />
-                  </template>
+              <v-card class="mb-5" title="Humbug">
+                <template #prepend><v-icon :icon="mdiBarcode" color="primary" /></template>
+                <template #text>
+                  <v-btn :text="$t('pagePassportGenerateBarcode')" target="_blank" :href="`https://cropgeeks.github.io/humbug/#/import?barcodes=${germplasm.germplasmName}`" />
+                </template>
+              </v-card>
+            </v-col>
+          </v-row>
+        </v-tabs-window-item>
+        <v-tabs-window-item value="institutions" :eager="visitedTabs.has('institutions')" :transition="false" :reverse-transition="false">
+          <InstitutionTable header-icon-color="primary" :get-data="getInstitutionData" />
+        </v-tabs-window-item>
+        <v-tabs-window-item value="publications" :eager="visitedTabs.has('publications')" :transition="false" :reverse-transition="false">
+          <PublicationTable header-icon-color="primary" :publication-reference-type="PublicationdataReferenceType.germplasm" :publication-reference-id="germplasmId" :get-data="getPublicationData" :filter-on="publicationFilter">
+            <template #card-text>
+              <v-card-text>
+                <p v-html="$t('pagePassportPublicationsText')" />
+              </v-card-text>
+            </template>
+          </PublicationTable>
+        </v-tabs-window-item>
+        <v-tabs-window-item value="performance" :eager="visitedTabs.has('performance')" :transition="false" :reverse-transition="false">
+          <v-card v-show="performanceDataCount > 0">
+            <v-toolbar
+              flat
+              density="compact"
+            >
+              <v-toolbar-title class="ms-4"><v-icon size="x-small" start color="primary" :icon="mdiSpeedometer" /> {{ $t('pagePassportTraitStatsTitle') }}</v-toolbar-title>
+            </v-toolbar>
+            <v-card-text>
+              <p>{{ $t('pagePassportTraitStatsText') }}</p>
 
-                  <v-list-group value="sample">
+              <v-expand-transition>
+                <GermplasmTraitStats :germplasm="germplasm" @has-data="(count) => { performanceDataCount = count }" v-if="germplasm" v-show="showPerformance" />
+              </v-expand-transition>
+            </v-card-text>
+
+            <v-card-actions>
+              <v-btn
+                color="primary"
+                :append-icon="showPerformance ? mdiChevronUp : mdiChevronDown"
+                @click="showPerformance = !showPerformance"
+                variant="tonal"
+                :text="$t('buttonToggle')"
+              />
+            </v-card-actions>
+          </v-card>
+        </v-tabs-window-item>
+        <v-tabs-window-item value="datasets" :eager="visitedTabs.has('datasets')" :transition="false" :reverse-transition="false">
+          <DataExportComponent
+            class="mb-5"
+            :get-data="getDatasetData"
+            :get-ids="getDatasetIds"
+            :header-icon="datasetTypes.trials.path"
+            dataset-type="trials"
+            header-icon-color="primary"
+            :header-title="$t(datasetTypes.trials.text)"
+          >
+            <template #card-text>
+              <v-card-text>
+                <p v-html="$t('pagePassportDatasetTrialsText')" />
+              </v-card-text>
+            </template>
+          </DataExportComponent>
+
+          <DataExportComponent
+            class="mb-5"
+            :get-data="getDatasetData"
+            :get-ids="getDatasetIds"
+            :header-icon="datasetTypes.genotype.path"
+            dataset-type="genotype"
+            header-icon-color="primary"
+            :header-title="$t(datasetTypes.genotype.text)"
+          >
+            <template #card-text>
+              <v-card-text>
+                <p v-html="$t('pagePassportDatasetGenotypeText')" />
+              </v-card-text>
+            </template>
+          </DataExportComponent>
+
+          <DataExportComponent
+            class="mb-5"
+            :get-data="getDatasetData"
+            :get-ids="getDatasetIds"
+            :header-icon="datasetTypes.pedigree.path"
+            dataset-type="pedigree"
+            header-icon-color="primary"
+            :header-title="$t(datasetTypes.pedigree.text)"
+          >
+            <template #card-text>
+              <v-card-text>
+                <p v-html="$t('pagePassportDatasetPedigreeText')" />
+              </v-card-text>
+            </template>
+          </DataExportComponent>
+        </v-tabs-window-item>
+        <v-tabs-window-item value="pedigree" :eager="visitedTabs.has('pedigree')" :transition="false" :reverse-transition="false">
+          <PedigreeDefinitionTable class="mb-5" header-icon-color="primary" :get-data="getPedigreedefinitionData" :filter-on="pedigreeDefinitionFilter">
+            <template #card-text>
+              <v-card-text>
+                <p v-html="$t('pagePassportPedigreeText')" />
+              </v-card-text>
+            </template>
+          </PedigreeDefinitionTable>
+          <PedigreeTable class="mb-5" header-icon-color="primary" :get-data="getPedigreeData" :filter-on="pedigreeFilter" />
+
+          <PedigreeChart class="mb-5" header-icon-color="primary" :germplasm="germplasm" v-if="germplasm" />
+        </v-tabs-window-item>
+        <v-tabs-window-item value="location" v-if="location" :eager="visitedTabs.has('location')" :transition="false" :reverse-transition="false">
+          <v-card class="mb-5">
+            <v-toolbar
+              flat
+              density="compact"
+            >
+              <v-toolbar-title class="ms-4"><v-icon size="x-small" start color="primary" :icon="mdiSpeedometer" /> {{ $t('pagePassportLocationTitle') }}</v-toolbar-title>
+            </v-toolbar>
+            <v-card-text>
+              <p>{{ $t('pagePassportLocationText') }}</p>
+            </v-card-text>
+            <LocationMap :locations="[location]" @location-updated="update" :rounded="false" ref="locationMap" />
+          </v-card>
+        </v-tabs-window-item>
+        <v-tabs-window-item value="images" :eager="visitedTabs.has('images')" :transition="false" :reverse-transition="false">
+          <Images
+            class="mb-5"
+            reference-table="germinatebase"
+            :foreign-id="germplasm.germplasmId"
+            header-icon-color="primary"
+          />
+        </v-tabs-window-item>
+        <v-tabs-window-item value="groups" :eager="visitedTabs.has('groups')" :transition="false" :reverse-transition="false">
+          <GroupTable class="mb-5" header-icon-color="primary" :get-data="getGroupData">
+            <template #card-text>
+              <v-card-text>
+                <p v-html="$t('pagePassportGroupText')" />
+              </v-card-text>
+            </template>
+          </GroupTable>
+        </v-tabs-window-item>
+        <v-tabs-window-item value="entity" :eager="visitedTabs.has('entity')" :transition="false" :reverse-transition="false">
+          <EntityTable class="mb-5" header-icon-color="primary" :get-data="getEntityData" :filter-on="entityFilter">
+            <template #card-text>
+              <v-card-text>
+                <p v-html="$t('pagePassportEntityText')" />
+
+                <v-list v-model:opened="entityListOpen">
+                  <v-list-group value="accession">
                     <template #activator="{ props }">
-                      <v-list-item v-bind="props" :prepend-icon="mdiSubdirectoryArrowRight" :title="$t(entityTypes['Sample'].text)" />
+                      <v-list-item v-bind="props" :prepend-icon="mdiCircleMedium" :title="$t(entityTypes['Accession'].text)" />
                     </template>
+
+                    <v-list-group value="plantplot">
+                      <template #activator="{ props }">
+                        <v-list-item v-bind="props" :prepend-icon="mdiSubdirectoryArrowRight" :title="$t(entityTypes['Plant/Plot'].text)" />
+                      </template>
+
+                      <v-list-group value="sample">
+                        <template #activator="{ props }">
+                          <v-list-item v-bind="props" :prepend-icon="mdiSubdirectoryArrowRight" :title="$t(entityTypes['Sample'].text)" />
+                        </template>
+                      </v-list-group>
+                    </v-list-group>
                   </v-list-group>
-                </v-list-group>
-              </v-list-group>
-            </v-list>
-          </v-card-text>
-        </template>
-      </EntityTable>
-
-      <GermplasmAttributeTable class="mb-5" header-icon-color="primary" :get-data="getGermplasmAttributeData" :filter-on="germplasmAttributeFilter" id="attributes" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)" />
-
-      <CommentTable class="mb-5" :reference-id="germplasmId" :comment-type-id="1" header-icon-color="primary" :get-data="getCommentData" :filter-on="commentFilter" id="comments" v-intersect.quiet="(isIntersecting: boolean, entries: IntersectionObserverEntry[]) => onIntersect(entries)" />
+                </v-list>
+              </v-card-text>
+            </template>
+          </EntityTable>
+        </v-tabs-window-item>
+        <v-tabs-window-item value="attributes" :eager="visitedTabs.has('attributes')" :transition="false" :reverse-transition="false">
+          <GermplasmAttributeTable class="mb-5" header-icon-color="primary" :get-data="getGermplasmAttributeData" :filter-on="germplasmAttributeFilter" />
+        </v-tabs-window-item>
+        <v-tabs-window-item value="comments" :eager="visitedTabs.has('comments')" :transition="false" :reverse-transition="false">
+          <CommentTable class="mb-5" :reference-id="germplasmId" :comment-type-id="1" header-icon-color="primary" :get-data="getCommentData" :filter-on="commentFilter" />
+        </v-tabs-window-item>
+      </v-tabs-window>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-  import ScrollSpy from '@/components/widgets/ScrollSpy.vue'
   import { apiPostEntityTable, apiPostGermplasmAttributeTable, apiPostGermplasmDatasetTable, apiPostGermplasmDatasetTableIds, apiPostGermplasmGroupTable, apiPostGermplasmTable, apiPostPedigreedefinitionTable, apiPostPedigreeTable } from '@/plugins/api/germplasm'
   import { FilterComparator, type FilterGroup, FilterOperator, type PaginatedRequest, PublicationdataReferenceType, type ViewTableGermplasm, type ViewTableGroups, type ViewTableLocations } from '@/plugins/types/germinate'
   import McpdInfo from '@/components/germplasm/McpdInfo.vue'
@@ -248,15 +275,16 @@
   const { t } = useI18n()
 
   const store = useCoreStore()
-  const scrollSpy = useTemplateRef('scrollSpy')
+  const activeTab = ref<string>('mcpd')
+  const previousTab = ref<string>('mcpd')
+  // Seed with the initial active tab so it mounts immediately
+  const visitedTabs = ref(new Set([activeTab.value]))
   const performanceDataCount = ref(1)
   const germplasm = ref<ViewTableGermplasm>()
   const groups = ref<ViewTableGroups[]>()
   const entityListOpen = ref(['accession', 'plantplot', 'sample'])
   const showPerformance = ref(false)
-
-  const activeStack: string[] = []
-  let activeItem: string | undefined = undefined
+  const locationMap = useTemplateRef('locationMap')
 
   const title = computed(() => {
     if (germplasm.value) {
@@ -282,22 +310,20 @@
       return undefined
     }
   })
-  const scrollSpyItems = computed(() => {
+  const tabs = computed(() => {
     return [
-      { href: '#', tooltip: 'tooltipGermplasmMarkedItem', icon: isMarked.value ? mdiBookmarkCheck : mdiBookmarkOutline, click: () => markItem() },
-      { href: '#mcpd', icon: mdiPassport, title: 'pagePassportMcpdTitle' },
-      { href: '#links', icon: mdiOpenInNew, title: 'pagePassportLinksTitle' },
-      { href: '#institutions', icon: mdiOfficeBuildingCog, title: 'pagePassportInstitutionTitle' },
-      { href: '#publications', icon: mdiBookOpenVariant, title: 'pagePassportPublicationsTitle' },
-      { href: '#performance', icon: mdiSpeedometer, title: 'pagePassportTraitStatsTitle' },
-      { href: '#datasets', icon: mdiDatabase, title: 'pagePassportDatasetTitle' },
-      { href: '#pedigree', icon: mdiFamilyTree, title: 'pagePassportPedigreeTitle' },
-      ...(location.value ? [{ href: '#location', icon: mdiMapMarker, title: 'pagePassportLocationTitle' }] : []),
-      { href: '#images', icon: mdiImageMultiple, title: 'pagePassportImageTitle' },
-      { href: '#groups', icon: mdiGroup, title: 'pagePassportGroupTitle' },
-      { href: '#entity', icon: mdiFileTree, title: 'pagePassportEntityTitle' },
-      { href: '#attributes', icon: mdiPlaylistPlus, title: 'pagePassportAttributeTitle' },
-      { href: '#comments', icon: mdiCommentMultiple, title: 'pagePassportCommentTitle' },
+      { value: 'mcpd', prependIcon: mdiPassport, text: t('pagePassportMcpdTitle') },
+      { value: 'institutions', prependIcon: mdiOfficeBuildingCog, text: t('pagePassportInstitutionTitle') },
+      { value: 'publications', prependIcon: mdiBookOpenVariant, text: t('pagePassportPublicationsTitle') },
+      { value: 'performance', prependIcon: mdiSpeedometer, text: t('pagePassportTraitStatsTitle') },
+      { value: 'datasets', prependIcon: mdiDatabase, text: t('pagePassportDatasetTitle') },
+      { value: 'pedigree', prependIcon: mdiFamilyTree, text: t('pagePassportPedigreeTitle') },
+      ...(location.value ? [{ value: 'location', prependIcon: mdiMapMarker, text: t('pagePassportLocationTitle') }] : []),
+      { value: 'images', prependIcon: mdiImageMultiple, text: t('pagePassportImageTitle') },
+      { value: 'groups', prependIcon: mdiGroup, text: t('pagePassportGroupTitle') },
+      { value: 'entity', prependIcon: mdiFileTree, text: t('pagePassportEntityTitle') },
+      { value: 'attributes', prependIcon: mdiPlaylistPlus, text: t('pagePassportAttributeTitle') },
+      { value: 'comments', prependIcon: mdiCommentMultiple, text: t('pagePassportCommentTitle') },
     ]
   })
   const pedigreeDefinitionFilter: ComputedRef<FilterGroup[]> = computed(() => {
@@ -395,25 +421,27 @@
     return result
   })
 
+  function updateModelValue (nextValue: string) {
+    if (nextValue === 'mark') {
+      markItem()
+      activeTab.value = previousTab.value
+    } else {
+      visitedTabs.value.add(nextValue)
+      previousTab.value = nextValue
+      activeTab.value = nextValue
+
+      if (nextValue === 'location') {
+        nextTick(() => locationMap.value?.invalidateSize())
+      }
+    }
+  }
+
   function markItem () {
     if (isMarked.value) {
       store.removeMarkedIds('germplasm', [compProps.germplasmId])
     } else {
       store.addMarkedIds('germplasm', [compProps.germplasmId])
     }
-  }
-
-  function onIntersect (entries: IntersectionObserverEntry[]) {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        activeStack.push(entry.target.id)
-      } else if (activeStack.includes(entry.target.id)) {
-        activeStack.splice(activeStack.indexOf(entry.target.id), 1)
-      }
-    })
-    activeItem = activeStack.at(-1) || activeItem || scrollSpyItems.value[0].href || ''
-
-    scrollSpy.value?.setActive(`#${activeItem}`)
   }
 
   function getPedigreeData (data: PaginatedRequest) {
