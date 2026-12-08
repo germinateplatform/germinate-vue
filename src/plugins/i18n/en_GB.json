@@ -269,6 +269,8 @@
   "formLabelMapExportRadiusMarker": "Marker",
   "formLabelMapExportRadiusOffsetLeft": "Offset left",
   "formLabelMapExportRadiusOffsetRight": "Offset right",
+  "formLabelMatrixDataPointsCollapse": "Collapse data points",
+  "formDescriptionMatrixDataPointsCollapse": "Should all data points be collapsed into a single value per germplasm irrespective of rep, treatment, etc? This makes cross-trial visualization easier, but disables some of the highlight options.",
   "formLabelPassword": "Password",
   "formLabelPasswordConfirm": "Confirm password",
   "formLabelPasswordStrength": "Password strength",

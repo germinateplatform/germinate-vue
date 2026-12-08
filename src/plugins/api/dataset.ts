@@ -28,8 +28,8 @@ export function apiPostSimilarDatasets (similarityRequest: DatasetSimilarityRequ
   return authAxios({ url: 'dataset/similar', method: 'POST', data: similarityRequest, success: onSuccess, error: onError })
 }
 
-export function apiPostTrialDatasetExport (queryData: TrialsExportDatasetRequest, onSuccess?: GerminateResponseHandler<Blob>, onError?: ErrorHandler) {
-  return authAxios({ url: 'dataset/export/trial?format=tab', dataType: 'blob', method: 'POST', data: queryData, success: onSuccess, error: onError })
+export function apiPostTrialDatasetExport (queryData: TrialsExportDatasetRequest, collapse: boolean, onSuccess?: GerminateResponseHandler<Blob>, onError?: ErrorHandler) {
+  return authAxios({ url: `dataset/export/trial?format=tab&collapse=${collapse}`, dataType: 'blob', method: 'POST', data: queryData, success: onSuccess, error: onError })
 }
 
 export function apiPostClimateDatasetExport (queryData: ClimateExportDatasetRequest, onSuccess?: GerminateResponseHandler<Blob>, onError?: ErrorHandler) {

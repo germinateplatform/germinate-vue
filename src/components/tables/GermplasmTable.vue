@@ -81,13 +81,8 @@
     </template>
 
     <!-- Institutions -->
-    <template #item.institutions="{ item, value }">
-      <div class="d-flex align-center pa-2" v-if="item.institutions && item.institutions.length > 0">
-        <span :title="value" v-if="value">{{ truncateAfterWords(value, 6) }}</span>
-        <a href="#" class="ms-2 table-icon-link" @click.prevent="showDetailsModal('institutions', item)" v-if="isTruncatedAfterWords(value, 6)">
-          <v-icon :icon="mdiPageNext" />
-        </a>
-      </div>
+    <template #item.institutions="{ item }">
+      <v-chip label :text="(item.institutions ?? []).length" :disabled="!item.institutions || (item.institutions.length === 0)" :prepend-icon="mdiOfficeBuildingCog" @click="showDetailsModal('institutions', item)" />
     </template>
 
     <!-- Biological status popover -->
@@ -193,7 +188,7 @@
   import { getNumberWithSuffix, isTruncatedAfterWords, truncateAfterWords } from '@/plugins/util/formatting'
   import InstitutionTable from '@/components/tables/InstitutionTable.vue'
   import { columns } from '@/plugins/util/table-columns'
-  import { mdiCamera, mdiHelpCircle, mdiMapMarker, mdiPageNext, mdiSprout, mdiChevronDownBox, mdiChevronDownBoxOutline, mdiChevronUpBox, mdiChevronUpBoxOutline, mdiBookmarkCheck, mdiBookmarkOutline } from '@mdi/js'
+  import { mdiCamera, mdiHelpCircle, mdiMapMarker, mdiPageNext, mdiSprout, mdiChevronDownBox, mdiChevronDownBoxOutline, mdiChevronUpBox, mdiChevronUpBoxOutline, mdiBookmarkCheck, mdiBookmarkOutline, mdiOfficeBuildingCog } from '@mdi/js'
   import { apiPostGermplasmInstitutionTable } from '@/plugins/api/institution'
   import { apiPostEntityIds } from '@/plugins/api/germplasm'
 

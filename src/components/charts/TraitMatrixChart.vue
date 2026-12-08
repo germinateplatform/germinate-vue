@@ -8,6 +8,8 @@
       v-model:loading="loading"
       :badge-count="markedItemCount"
       :header-icon="mdiGrid"
+      :download-width="1280"
+      :download-height="1280"
       @force-redraw="redraw"
       ref="baseChart"
     >

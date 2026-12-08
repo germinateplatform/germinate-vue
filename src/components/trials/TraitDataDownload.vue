@@ -51,6 +51,15 @@
           :subtitle="$t('pageTrialsExportTraitExportWideFormatSubtitle')"
           :prepend-icon="mdiTableColumnWidth"
         >
+          <template #text>
+            <v-switch
+              v-model="collapseDataPoints"
+              color="primary"
+              :label="$t('formLabelMatrixDataPointsCollapse')"
+              :hint="$t('formDescriptionMatrixDataPointsCollapse')"
+              persistent-hint
+            />
+          </template>
           <template #actions>
             <v-spacer />
             <v-btn color="primary" variant="tonal" :disabled="!canContinue" :prepend-icon="mdiDownload" :text="$t('buttonExport')" @click="downloadWideFormat" />
@@ -90,6 +99,7 @@
   const selectedTraits = ref<ViewTableTraits[]>([])
   const selectedGroups = ref<ViewTableGroups[]>([])
   const groupSelection = ref<GroupSelectionType>('all')
+  const collapseDataPoints = ref(false)
 
   const canContinue = computed(() => {
     return selectedTraits.value.length > 0 && selectedTraits.value.length < (compProps.max || Number.MAX_SAFE_INTEGER) && (groupSelection.value === 'all' || selectedGroups.value.length > 0)
@@ -136,7 +146,7 @@
       minimal: true,
     }
 
-    apiPostTrialDatasetExport(query, result => {
+    apiPostTrialDatasetExport(query, collapseDataPoints.value, result => {
       const downloadRequest = {
         blob: result,
         filename: 'trials-wide-dataset-' + tdStore.storeDatasetIds.join('-'),

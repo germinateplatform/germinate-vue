@@ -28,12 +28,21 @@
       </v-col>
     </v-row>
 
+    <v-switch
+      v-model="collapseDataPoints"
+      color="primary"
+      :label="$t('formLabelMatrixDataPointsCollapse')"
+      :hint="$t('formDescriptionMatrixDataPointsCollapse')"
+      persistent-hint
+    />
+
     <v-btn class="my-5" :disabled="!canContinue" color="primary" :prepend-icon="mdiArrowRightBox" :text="$t('buttonPlot')" @click="plot" />
 
     <template v-if="chartData">
       <TraitHighlightSelection
         ref="highlightSelection"
         :plotted-groups="selectedGroups"
+        :disabled="collapseDataPoints"
       />
 
       <v-btn @click="traitMatrixChart?.redraw()" class="mb-5" :prepend-icon="mdiRefresh" :text="$t('buttonReload')" :disabled="userSelection !== undefined && !userSelectionValid" />
@@ -78,6 +87,8 @@
   const selectedGroups = ref<ViewTableGroups[]>([])
   const groupSelection = ref<GroupSelectionType>('all')
 
+  const collapseDataPoints = ref(false)
+
   const traitMatrixChart = useTemplateRef('traitMatrixChart')
   const highlightSelection = ref<InstanceType<typeof HighlightSelection>>()
   const userSelection = computed(() => highlightSelection.value?.userSelection)
@@ -106,7 +117,7 @@
 
     hasGroupsData.value = query.germplasmGroupIds !== undefined && query.germplasmGroupIds.length > 0
 
-    apiPostTrialDatasetExport(query, result => {
+    apiPostTrialDatasetExport(query, collapseDataPoints.value, result => {
       chartData.value = result
       // this.$nextTick(() => this.$refs.chart.redraw(result, {
       //   column: (this.colorBySelection === 'marked_items' || this.colorBySelection === 'specified_names') ? null : this.colorBySelection,
@@ -120,4 +131,8 @@
       },
     }).finally(() => emitter.emit('show-loading', false))
   }
+
+  watch(collapseDataPoints, async () => {
+    chartData.value = undefined
+  })
 </script>
