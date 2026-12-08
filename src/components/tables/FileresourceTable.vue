@@ -36,7 +36,7 @@
       <!-- Download -->
       <template #item.fileresourceSize="{ item }">
         <div class="d-flex flex-column justify-content-center my-2 align-center">
-          <v-btn variant="tonal" color="primary" :href="getFileResourceUrl(item)"><v-icon :icon="mdiDownload" /> {{ $t('buttonDownload') }}</v-btn>
+          <v-btn color="primary" :href="getFileResourceUrl(item)"><v-icon :icon="mdiDownload" /> {{ $t('buttonDownload') }}</v-btn>
           <small class="text-medium-emphasis">({{ getNumberWithSuffix(item.fileresourceSize, 2, 1024, ' ') }})</small>
         </div>
       </template>
@@ -151,6 +151,11 @@
       key: 'fileresourceId',
       title: t('tableColumnFileresourceId'),
       dataType: 'integer',
+    }, {
+      key: 'fileresourceName',
+      title: t('tableColumnFileresourceName'),
+      quickSearchable: true,
+      dataType: 'string',
     }, {
       key: 'fileresourceDescription',
       title: t('tableColumnFileresourceDescription'),

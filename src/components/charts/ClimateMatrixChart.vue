@@ -10,7 +10,10 @@
       :header-icon="mdiGrid"
       :download-width="1280"
       :download-height="1280"
+      :supports-svg-download="false"
       @force-redraw="redraw"
+      @download-png-manually="downloadD3"
+      chart-type="d3.js"
       ref="baseChart"
     >
       <template #card-text>
@@ -31,6 +34,15 @@
       </template>
       <template #chart-content>
         <v-switch v-model="swapAxes" v-if="isScatterChart" :label="$t('formLabelChartScatterSwapAxes')" color="primary" />
+
+        <template v-else>
+          <h3>{{ $t('widgetChartMatrixDiagonalTitle') }}</h3>
+          <v-btn-toggle v-model="diagonalMode" mandatory variant="tonal" color="primary">
+            <v-btn value="histogram" :prepend-icon="mdiChartBarStacked" :text="$t('widgetChartMatrixDiagonalHistogram')" />
+            <v-btn value="box" :prepend-icon="mdiChartGantt" :text="$t('widgetChartMatrixDiagonalBox')" />
+            <v-btn value="scatter" :prepend-icon="mdiChartScatterPlot" :text="$t('widgetChartMatrixDiagonalScatter')" />
+          </v-btn-toggle>
+        </template>
 
         <div :id="id" ref="matrixChart" />
       </template>
@@ -62,16 +74,16 @@
   import scattergl from 'plotly.js/lib/scattergl'
   import histogram from 'plotly.js/lib/histogram'
 
-  import { ScatterMatrix } from '@/plugins/charts/plotly-scatter-matrix.ts'
   import { ScatterPlot } from '@/plugins/charts/plotly-scatter-plot.ts'
   import { getColors } from '@/plugins/util/colors'
   import { Pages } from '@/plugins/pages'
-  import { getNumberWithSuffix } from '@/plugins/util/formatting'
+  import { getDateTimeString, getNumberWithSuffix } from '@/plugins/util/formatting'
   import { tsvParse } from 'd3-dsv'
   import type { ViewTableClimates } from '@/plugins/types/germinate'
   import Passport from '@/components/widgets/Passport.vue'
   import type { UserSelection } from '@/components/widgets/selections/ClimateHighlightSelection.vue'
-  import { mdiGrid, mdiCheckboxBlankOutline, mdiCheckboxMarked, mdiDelete } from '@mdi/js'
+  import { mdiGrid, mdiCheckboxBlankOutline, mdiCheckboxMarked, mdiDelete, mdiChartBarStacked, mdiChartGantt, mdiChartScatterPlot } from '@mdi/js'
+  import { ScatterMatrix, type DiagonalType } from '@/plugins/charts/d3-scatter-matrix'
 
   const compProps = defineProps<{
     climates: ViewTableClimates[]
@@ -92,8 +104,11 @@
   const selectedLocationsId = ref<number>()
   const bottomSheetVisible = ref(false)
   const swapAxes = ref(false)
+  const diagonalMode = ref<DiagonalType>('histogram')
 
   const isScatterChart = computed(() => compProps.climates.length < 3)
+
+  let chart: ScatterMatrix
 
   const filename = computed(() => {
     let name = 'climate-matrix'
@@ -171,18 +186,24 @@
           },
         }).create(baseChart.value, tsvData)
       } else {
-        new ScatterMatrix({
-          userSelection: compProps.userSelection,
-          element: matrixChart.value,
+        if (chart) {
+          chart.destroy()
+        }
+
+        chart = new ScatterMatrix({
           darkMode: store.storeIsDarkMode,
           colors: getColors(),
-          groups: groupsMapped.value,
+          diagonal: diagonalMode.value,
           datasets: datasetsMapped.value,
+          groups: groupsMapped.value,
+          userSelection: compProps.userSelection,
           columnsToIgnore: ['name', 'latitude', 'longitude', 'country', 'elevation', 'dbId', 'dataset_ids', 'dataset_name', 'dataset_description', 'dataset_version', 'license_name', 'location_name', 'location', 'year', 'groups'],
+          element: matrixChart.value!,
           selectionHandler: (dbIds: number[]) => {
             selectedIds.value = dbIds
           },
-        }).create(baseChart.value, tsvData)
+        })
+        chart.create(tsvData)
       }
     }
 
@@ -201,8 +222,19 @@
     }
   }
 
+  async function downloadD3 () {
+    if (!chart) return
+    const url = URL.createObjectURL(await chart.toPngBlob(3))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `trait-matrix-${getDateTimeString()}.png`
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
   watch(swapAxes, async () => redraw())
   watch(() => compProps.plotData, async () => nextTick(() => redraw()), { immediate: true })
+  watch(diagonalMode, async newValue => chart?.update({ diagonal: newValue }))
 
   onMounted(() => {
     // Only register the chart types we're actually using to reduce the final bundle size

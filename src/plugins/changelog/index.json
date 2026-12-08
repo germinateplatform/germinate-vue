@@ -40,6 +40,14 @@
         ]
       },
       {
+        "type": "update",
+        "title": "Improved matrix chart",
+        "text": "The matrix chart for trials and environmental data has seen some improvements - mainly the option to show aggregation charts on the diagonal. This includes box plots and histogram/bar charts. Selections in these will be reflected in the other sub-plots.",
+        "categories": [
+          "user"
+        ]
+      },
+      {
         "type": "new",
         "title": "Taxonomy information providers",
         "text": "Germinate can now use external taxonomy definition providers like NCBI to direct users to their infrastructure for more details. For the specific NCBI use-case, Germinate can now pull EBI data overviews (like genome assemblies) for each taxon and link to them.",

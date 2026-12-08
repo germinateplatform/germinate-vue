@@ -10,7 +10,10 @@
       :header-icon="mdiGrid"
       :download-width="1280"
       :download-height="1280"
+      :supports-svg-download="false"
       @force-redraw="redraw"
+      @download-png-manually="downloadD3"
+      chart-type="d3.js"
       ref="baseChart"
     >
       <template #card-text>
@@ -32,6 +35,14 @@
       <template #chart-content>
         <v-switch v-model="swapAxes" v-if="isScatterChart" :label="$t('formLabelChartScatterSwapAxes')" color="primary" />
 
+        <template v-else>
+          <h3>{{ $t('widgetChartMatrixDiagonalTitle') }}</h3>
+          <v-btn-toggle v-model="diagonalMode" mandatory variant="tonal" color="primary">
+            <v-btn value="histogram" :prepend-icon="mdiChartBarStacked" :text="$t('widgetChartMatrixDiagonalHistogram')" />
+            <v-btn value="box" :prepend-icon="mdiChartGantt" :text="$t('widgetChartMatrixDiagonalBox')" />
+            <v-btn value="scatter" :prepend-icon="mdiChartScatterPlot" :text="$t('widgetChartMatrixDiagonalScatter')" />
+          </v-btn-toggle>
+        </template>
         <div :id="id" ref="matrixChart" />
       </template>
     </BaseChart>
@@ -62,17 +73,17 @@
   import scattergl from 'plotly.js/lib/scattergl'
   import histogram from 'plotly.js/lib/histogram'
 
-  import { ScatterMatrix } from '@/plugins/charts/plotly-scatter-matrix.ts'
   import { ScatterPlot } from '@/plugins/charts/plotly-scatter-plot.ts'
   import { getColors } from '@/plugins/util/colors'
   import { Pages } from '@/plugins/pages'
-  import { getNumberWithSuffix, stripFirstLineFast } from '@/plugins/util/formatting'
+  import { getDateTimeString, getNumberWithSuffix, stripFirstLineFast } from '@/plugins/util/formatting'
   import { tsvParse } from 'd3-dsv'
   import type { ViewTableTraits } from '@/plugins/types/germinate'
   import Passport from '@/components/widgets/Passport.vue'
   import type { UserSelection } from '@/components/widgets/selections/TraitHighlightSelection.vue'
-  import { mdiCheckboxBlankOutline, mdiCheckboxMarked, mdiDelete, mdiGrid } from '@mdi/js'
+  import { mdiChartBarStacked, mdiChartGantt, mdiChartScatterPlot, mdiCheckboxBlankOutline, mdiCheckboxMarked, mdiDelete, mdiGrid } from '@mdi/js'
   import { useHelpRegistration } from '@/plugins/composables/useHelp'
+  import { ScatterMatrix, type DiagonalType } from '@/plugins/charts/d3-scatter-matrix'
 
   const compProps = defineProps<{
     traits: ViewTableTraits[]
@@ -98,8 +109,11 @@
   const selectedGermplasmId = ref<number>()
   const bottomSheetVisible = ref(false)
   const swapAxes = ref(false)
+  const diagonalMode = ref<DiagonalType>('histogram')
 
   const isScatterChart = computed(() => compProps.traits.length < 3)
+
+  let chart: ScatterMatrix
 
   const filename = computed(() => {
     let name = 'trait-matrix'
@@ -184,14 +198,19 @@
           },
         }).create(baseChart.value, tsvData)
       } else {
-        new ScatterMatrix({
-          userSelection: compProps.userSelection,
-          element: matrixChart.value,
+        if (chart) {
+          chart.destroy()
+        }
+
+        chart = new ScatterMatrix({
           darkMode: store.storeIsDarkMode,
           colors: getColors(),
-          groups: groupsMapped.value,
+          diagonal: diagonalMode.value,
           datasets: datasetsMapped.value,
+          groups: groupsMapped.value,
+          userSelection: compProps.userSelection,
           columnsToIgnore: ['name', 'puid', 'taxonomy', 'latitude', 'longitude', 'elevation', 'germplasm_synonyms', 'entity_parent_name', 'entity_parent_general_identifier', 'rep', 'block', 'trial_row', 'trial_column', 'dbId', 'general_identifier', 'dataset_ids', 'dataset_name', 'dataset_description', 'dataset_version', 'license_name', 'location_name', 'location', 'trial_site', 'Site', 'treatment', 'year', 'groups'],
+          element: matrixChart.value!,
           clickHandler: (dbId: number) => {
             // For trials we show the passport page on click
             selectedGermplasmId.value = dbId
@@ -202,7 +221,8 @@
           selectionHandler: (dbIds: number[]) => {
             selectedIds.value = dbIds
           },
-        }).create(baseChart.value, tsvData)
+        })
+        chart.create(tsvData)
       }
     }
 
@@ -221,8 +241,19 @@
     }
   }
 
+  async function downloadD3 () {
+    if (!chart) return
+    const url = URL.createObjectURL(await chart.toPngBlob(3))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `trait-matrix-${getDateTimeString()}.png`
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
   watch(swapAxes, async () => redraw())
   watch(() => compProps.plotData, async () => nextTick(() => redraw()), { immediate: true })
+  watch(diagonalMode, async newValue => chart?.update({ diagonal: newValue }))
 
   onMounted(() => {
     // Only register the chart types we're actually using to reduce the final bundle size

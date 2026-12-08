@@ -37,6 +37,8 @@ export default [
       'vue/max-attributes-per-line': 'off',
       'vue/order-in-components': 'off',
       'vue/padding-line-between-tags': 'off',
+      'unicorn/prefer-https': 'off',
+      'unicorn/prefer-array-last-methods': 'off',
     },
   })),
   ...vueI18n.configs.recommended,

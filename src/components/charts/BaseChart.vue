@@ -178,7 +178,7 @@
     colors.value.push(newColor.value)
   }
 
-  function downloadChart (imageType: string) {
+  function downloadChart (imageType: 'svg' | 'png') {
     const element = document.querySelector(`#${compProps.chartId}`)
 
     if (element) {

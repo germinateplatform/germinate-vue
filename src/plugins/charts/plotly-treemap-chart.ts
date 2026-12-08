@@ -73,18 +73,17 @@ export class TreemapChart {
     plotlyWrapper?.react(this.config.element, data, layout, config)
       .then(element => {
         if (element && this.config.onLeafClicked) {
-          // @ts-expect-error
           element.on('plotly_treemapclick', data => {
             if (data.points && data.points.length > 0 && data.nextLevel === data.points[0].parent) {
               const parts: string[] = []
 
-              data.points[0].parent.split('|').map((p: any) => p.trim()).forEach((p: any) => {
+              data.points[0].parent?.split('|').map((p: any) => p.trim()).forEach((p: any) => {
                 if (!parts.includes(p)) {
                   parts.push(p)
                 }
               })
 
-              data.points[0].label.split('|').map((p: any) => p.trim()).forEach((p: any) => {
+              data.points[0].label?.split('|').map((p: any) => p.trim()).forEach((p: any) => {
                 if (!parts.includes(p)) {
                   parts.push(p)
                 }

@@ -10,6 +10,7 @@
       hide-details
       multiple
       clearable
+      v-bind="$attrs"
       :items="compProps.locations"
       item-value="locationId"
       :item-title="(item: ViewTableLocations) => [item.countryName, item.locationName].filter(i => i !== undefined && i !== null && i.trim().length > 0).join(' | ')"
