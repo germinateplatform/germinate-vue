@@ -154,6 +154,7 @@
       })
 
     loading.value = false
+    emitter.emit('show-loading', false)
   }
 
   watch(() => compProps.traces, async () => nextTick(() => redraw()), { immediate: true })

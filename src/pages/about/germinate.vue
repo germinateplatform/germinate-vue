@@ -32,7 +32,7 @@
               <v-card :color="getTemplateColor(index)" :href="banner.link">
                 <div class="d-flex flex-no-wrap align-center justify-space-between">
                   <div>
-                    <v-card-title class="text-title-large text-white">
+                    <v-card-title class="text-title-large text-white text-wrap">
                       {{ banner.text() }}
                     </v-card-title>
                   </div>

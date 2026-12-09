@@ -40,19 +40,55 @@
     <v-btn class="my-5" color="primary" :disabled="!canContinue" :prepend-icon="mdiArrowRightBox" :text="$t('buttonPlot')" @click="collectGermplasm" />
 
     <div v-if="plotTraces && plotTraces.length > 0">
-      <TraitRadarChart
-        :traces="plotTraces"
-        :average="plotAverageTrace"
-      />
+      <v-row>
+        <v-col cols="12" lg="6">
+          <v-card border rounded class="flex-grow-1 pa-2" :title="$t('widgetTraitSelectionReorderTitle')">
+            <template #text>
+              <div ref="selectedTraitsParent">
+                <v-chip
+                  v-for="trait in selectedTraitsOrdered"
+                  :key="`trait-chip-${trait.traitId}`"
+                  label
+                  class="me-2 mb-1"
+                  :text="trait.variableName"
+                  variant="flat"
+                />
+              </div>
+            </template>
+          </v-card>
+        </v-col>
+        <v-col cols="12" lg="6">
+          <v-card border rounded class="flex-grow-1 pa-2" :title="$t('widgetGermplasmSelectionReorderTitle')">
+            <template #text>
+              <div ref="selectedGermplasmParent">
+                <v-chip
+                  v-for="germplasm in selectedGermplasmOrdered"
+                  :key="`germplasm-chip-${germplasm.germplasmId}`"
+                  label
+                  class="me-2 mb-1"
+                  :text="germplasm.germplasmDisplayName ?? germplasm.germplasmName"
+                  variant="flat"
+                />
+              </div>
+            </template>
+          </v-card>
+        </v-col>
+      </v-row>
 
       <v-row class="mt-5">
-        <v-col cols="12" lg="6">
+        <v-col cols="12" xl="4">
+          <TraitRadarChart
+            :traces="plotTraces"
+            :average="plotAverageTrace"
+          />
+        </v-col>
+        <v-col cols="12" lg="6" xl="4">
           <TraitBubbleChart
             :traces="plotTraces"
             :average="plotAverageTrace"
           />
         </v-col>
-        <v-col cols="12" lg="6">
+        <v-col cols="12" lg="6" xl="4">
           <TraitHeatmap
             :traces="plotTraces"
             :average="plotAverageTrace"
@@ -65,10 +101,11 @@
 </template>
 
 <script setup lang="ts">
-  import { type ViewTableGroups, type ViewTableTraits, type ViewTableGermplasm, type TrialsExportDatasetRequest, type ViewTableTrialsData, ViewTableTraitsScaleDatatype } from '@/plugins/types/germinate'
+  import type { TraitStats, ViewTableGroups, ViewTableTraits, ViewTableGermplasm, TrialsExportDatasetRequest, ViewTableTrialsData } from '@/plugins/types/germinate'
+  import { FilterComparator, FilterOperator, ViewTableTraitsScaleDatatype } from '@/plugins/types/germinate'
   import type { GroupSelectionType } from '@/components/widgets/selections/GroupSelection.vue'
 
-  import { apiPostDatasetGermplasmTable, apiPostGroupGermplasmTableIds } from '@/plugins/api/germplasm'
+  import { apiPostDatasetGermplasmTable, apiPostGermplasmTable, apiPostGroupGermplasmTableIds } from '@/plugins/api/germplasm'
   import { MAX_JAVA_INTEGER } from '@/plugins/api/base'
   import GroupSelection from '@/components/widgets/selections/GroupSelection.vue'
   import GermplasmSelection from '@/components/widgets/selections/GermplasmSelection.vue'
@@ -83,6 +120,7 @@
   import { mdiArrowRightBox } from '@mdi/js'
   import { handleRouterQuery } from '@/plugins/util'
   import { useHelpRegistration } from '@/plugins/composables/useHelp'
+  import { useDragAndDrop } from '@formkit/drag-and-drop/vue'
 
   interface StatsTrait extends ViewTableTraits {
     // Domain is original value set (e.g [3.3, 104.2]). Basically FROM
@@ -120,6 +158,8 @@
   const numericOrCategoricalTraits = computed(() => tdStore.storeTraits.filter(t => t.scaleDatatype === ViewTableTraitsScaleDatatype.numeric || t.scaleDatatype === ViewTableTraitsScaleDatatype.categorical))
 
   // User selections
+  const [selectedTraitsParent, selectedTraitsOrdered] = useDragAndDrop<ViewTableTraits>([])
+  const [selectedGermplasmParent, selectedGermplasmOrdered] = useDragAndDrop<ViewTableGermplasm>([])
   const groupSelection = ref<GroupSelectionType>('groups')
   const selectedTraits = ref<ViewTableTraits[]>([])
   const selectedGroups = ref<ViewTableGroups[]>([])
@@ -132,13 +172,13 @@
   // Computed
   const plotAverageTrace = ref<TraitComparisonChartTrace>()
   const plotTraces = ref<TraitComparisonChartTrace[]>([])
-  const selectedTraitStats = ref<StatsTrait[]>([])
-  const allSelectedGermplasmIds = ref<number[]>([])
+  const traitStatsResult = ref<TraitStats[]>([])
+  const allSelectedGermplasm = ref<ViewTableGermplasm[]>([])
 
   watch(selectedGermplasm, async newValue => handleRouterQuery(router, route, 'comparisonGermplasm', (newValue || []).map(t => t.germplasmId).map(String).join(',')))
   watch(selectedGroups, async newValue => handleRouterQuery(router, route, 'comparisonGroups', (newValue || []).map(t => t.groupId).map(String).join(',')))
 
-  function collectGermplasm () {
+  async function collectGermplasm () {
     const germplasmIds: Set<number> = new Set()
 
     if (selectedGermplasm.value) {
@@ -148,79 +188,93 @@
     if (selectedGroups.value.length > 0) {
       if (selectedGroups.value[0].groupId === -1) {
         store.storeMarkedGermplasm.forEach(id => germplasmIds.add(id))
-        update([...germplasmIds])
       } else {
-        apiPostGroupGermplasmTableIds(selectedGroups.value[0].groupId || -1, {
+        const response = await apiPostGroupGermplasmTableIds(selectedGroups.value[0].groupId || -1, {
           page: 1,
           limit: MAX_JAVA_INTEGER,
-        }, result => {
-          if (result && result.data) {
-            result.data.forEach(id => germplasmIds.add(id))
-          }
-
-          update([...germplasmIds])
         })
+
+        response.data.data.forEach(id => germplasmIds.add(id))
       }
-    } else {
-      update([...germplasmIds])
     }
+
+    const germplasmResponse = await apiPostGermplasmTable({
+      page: 1,
+      limit: MAX_JAVA_INTEGER,
+      filters: [{
+        operator: FilterOperator.and,
+        filters: [{
+          column: 'germplasmId',
+          comparator: FilterComparator.inSet,
+          values: [...germplasmIds].map(String),
+        }],
+      }],
+    })
+
+    allSelectedGermplasm.value = germplasmResponse.data?.data ?? []
+
+    update()
   }
 
-  function update (germplasmIds: number[]) {
-    allSelectedGermplasmIds.value = germplasmIds
+  const selectedTraitStats = computed(() => {
+    if (traitStatsResult.value) {
+      const st: StatsTrait[] = JSON.parse(JSON.stringify(selectedTraitsOrdered.value))
 
+      traitStatsResult.value.forEach(r => {
+        const matchingTrait = st.find(t => t.variableId === r.variableId)
+
+        if (matchingTrait) {
+          if (matchingTrait.scaleDatatype === ViewTableTraitsScaleDatatype.categorical) {
+            matchingTrait.rangeMin = 0
+            matchingTrait.rangeMax = matchingTrait.scaleRestrictions.categories[0].length - 1
+            matchingTrait.domainMin = 0
+            matchingTrait.domainMax = matchingTrait.scaleRestrictions.categories[0].length - 1
+            matchingTrait.avg = r.avg
+            matchingTrait.count = r.count
+            matchingTrait.categoricalCustomData = getTraitCategoryCustomdata(matchingTrait)
+          } else {
+            matchingTrait.rangeMin = 0
+            matchingTrait.rangeMax = 100
+            matchingTrait.domainMin = r.min
+            matchingTrait.domainMax = r.max
+            matchingTrait.avg = r.avg
+            matchingTrait.count = r.count
+          }
+        }
+      })
+
+      return st
+    } else {
+      return []
+    }
+  })
+
+  function update () {
     emitter.emit('show-loading', true)
 
+    selectedTraitsOrdered.value = selectedTraits.value.concat()
+    selectedGermplasmOrdered.value = allSelectedGermplasm.value.concat()
     const query: TrialsExportDatasetRequest = {
       page: 1,
       limit: MAX_JAVA_INTEGER,
       prevCount: -1,
       datasetIds: tdStore.storeDatasetIds,
       traitIds: selectedTraits.value.map(t => t.variableId),
-      germplasmIds: germplasmIds,
+      germplasmIds: allSelectedGermplasm.value.map(g => g.germplasmId),
       minimal: true,
     }
 
     apiPostTrialsDataTable(query, result => {
       traitData.value = result?.data || []
+
+      updateChartData()
     }).finally(() => emitter.emit('show-loading', false))
 
     apiPostTraitDatasetStats({
       datasetIds: tdStore.storeDatasetIds,
       traitIds: selectedTraits.value.map(t => t.variableId),
     }, result => {
-      if (result) {
-        const st: StatsTrait[] = JSON.parse(JSON.stringify(selectedTraits.value))
-
-        result.forEach(r => {
-          const matchingTrait = st.find(t => t.variableId === r.variableId)
-
-          if (matchingTrait) {
-            if (matchingTrait.scaleDatatype === ViewTableTraitsScaleDatatype.categorical) {
-              matchingTrait.rangeMin = 0
-              matchingTrait.rangeMax = matchingTrait.scaleRestrictions.categories[0].length - 1
-              matchingTrait.domainMin = 0
-              matchingTrait.domainMax = matchingTrait.scaleRestrictions.categories[0].length - 1
-              matchingTrait.avg = r.avg
-              matchingTrait.count = r.count
-              matchingTrait.categoricalCustomData = getTraitCategoryCustomdata(matchingTrait)
-            } else {
-              matchingTrait.rangeMin = 0
-              matchingTrait.rangeMax = 100
-              matchingTrait.domainMin = r.min
-              matchingTrait.domainMax = r.max
-              matchingTrait.avg = r.avg
-              matchingTrait.count = r.count
-            }
-          }
-        })
-
-        selectedTraitStats.value = st
-      } else {
-        selectedTraitStats.value = []
-      }
-
-      updateChartData()
+      traitStatsResult.value = result
     }).finally(() => emitter.emit('show-loading', false))
   }
 
@@ -293,8 +347,8 @@
       plotAverageTrace.value = avg
 
       const result: TraitComparisonChartTrace[] = []
-      allSelectedGermplasmIds.value.forEach((gId, i) => {
-        const g = trialGermplasm.value.find(g => g.germplasmId === gId)
+      selectedGermplasmOrdered.value.forEach((gg, i) => {
+        const g = trialGermplasm.value.find(g => g.germplasmId === gg.germplasmId)
 
         if (!g) {
           return
@@ -357,6 +411,9 @@
       plotTraces.value = []
     }
   }
+
+  watch(selectedTraitStats, async () => updateChartData())
+  watch(selectedGermplasmOrdered, async () => updateChartData())
 
   watch(() => tdStore.storeGroups, async newValue => {
     if (route.query.comparisonGroups) {

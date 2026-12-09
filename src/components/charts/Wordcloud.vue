@@ -7,7 +7,7 @@
     :supports-png-download="false"
     :header-icon="mdiCloudTags"
     header-icon-color="primary"
-    :supports-file-download="false"
+    :source-file="sourceFile"
     :toolbar-color="''"
     @force-redraw="renderCloud"
   >
@@ -60,7 +60,7 @@
 <script setup lang="ts">
   import { Pages } from '@/plugins/pages'
   import { FilterComparator, FilterOperator, type FilterGroup } from '@/plugins/types/germinate'
-  import { uuidv4 } from '@/plugins/util'
+  import { uuidv4, type DownloadBlob } from '@/plugins/util'
   import { createMultiColorGradient, getTemplateColors, GRADIENT_VIRIDIS } from '@/plugins/util/colors'
   import { mdiCloudTags } from '@mdi/js'
   import CloudLayout from 'd3-cloud'
@@ -68,6 +68,7 @@
   const router = useRouter()
   const id = ref('wordcloud-' + uuidv4())
   const colors = ref<string[]>([])
+  const sourceFile = ref<DownloadBlob>()
 
   export interface WordItemObject {
     text: string
@@ -189,6 +190,16 @@
     if (words.length === 0) {
       placedWords.value = []
       return
+    }
+
+    let content = 'Word\tCount'
+    words.forEach(w => {
+      content += `\n${w.text}\t${w.count}`
+    })
+    sourceFile.value = {
+      blob: new Blob([content], { type: 'text/plain' }),
+      filename: 'wordcloud',
+      extension: 'tsv',
     }
 
     minValue.value = Math.min(...words.map(w => w.count))

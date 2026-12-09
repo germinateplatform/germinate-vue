@@ -61,7 +61,7 @@
       </v-overlay>
     </div>
 
-    <ColorGradient v-bind="gradientProps" v-if="gradientProps" />
+    <ColorGradient v-bind="gradientProps" v-if="gradientProps && gradientProps.min !== Number.MAX_VALUE && gradientProps.max !== -Number.MAX_VALUE" />
 
     <v-bottom-sheet
       v-model="editLocationBottomSheet"

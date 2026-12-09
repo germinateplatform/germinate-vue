@@ -49,10 +49,16 @@
     loading.value = true
 
     if (source) {
+      let content = 'Country name\tCountry code 2\tCountry code 3\tCount'
+
+      source.forEach(c => {
+        content += `\n${c.country}\t${c.code_2}\t${c.code_3}\t${c.count}`
+      })
+
       sourceFile.value = {
-        blob: new Blob([JSON.stringify(source)], { type: 'text/plain' }),
+        blob: new Blob([content], { type: 'text/plain' }),
         filename: 'choropleth',
-        extension: 'json',
+        extension: 'tsv',
       }
 
       let max = 0

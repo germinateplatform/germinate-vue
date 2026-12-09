@@ -148,6 +148,12 @@
         },
       }
 
+      sourceFile.value = {
+        blob: new Blob([JSON.stringify(isYear ? yearTraces : typeTraces, null, 2)], { type: 'text/plain' }),
+        filename: 'choropleth',
+        extension: 'json',
+      }
+
       baseChart.value?.react(element, isYear ? yearTraces : typeTraces, layout, DEFAULT_PLOTLY_CONFIG)
         .then(element => {
           element?.on('plotly_click', data => {
@@ -180,8 +186,6 @@
                   }],
                   operator: FilterOperator.and,
                 }]
-
-                console.log(filter)
 
                 // Then redirect to the export page
                 router.push({
