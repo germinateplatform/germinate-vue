@@ -381,18 +381,19 @@ name: importUpload
     if (newValue instanceof File) {
       locationsConfirmed.value = false
 
-      try {
-        const fileBuffer = await newValue.arrayBuffer()
-        const data = read(fileBuffer, { bookSheets: true })
-        const sheets = new Set(data.SheetNames)
+      if (newValue.name.endsWith('.xlsx')) {
+        try {
+          const fileBuffer = await newValue.arrayBuffer()
+          const data = read(fileBuffer, { bookSheets: true })
+          const sheets = new Set(data.SheetNames)
 
-        const requiredSheets = selectedTab.value?.requiredSheets ?? []
+          const requiredSheets = selectedTab.value?.requiredSheets ?? []
 
-        missingSheets.value = requiredSheets.filter(rs => !rs.some(rss => sheets.has(rss)))
-      } catch {
-        // It's not an excel sheet
-        console.log('not excel')
-        missingSheets.value = []
+          missingSheets.value = requiredSheets.filter(rs => !rs.some(rss => sheets.has(rss)))
+        } catch {
+          // It's not an excel sheet
+          missingSheets.value = []
+        }
       }
 
       if (selectedTab.value?.id === 'mcpd') {

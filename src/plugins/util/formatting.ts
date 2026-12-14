@@ -14,6 +14,24 @@ function getDateTimeString (date?: Date) {
   return `${date.getFullYear()}-${padTo2Digits(date.getMonth() + 1)}-${padTo2Digits(date.getDate())}-${padTo2Digits(date.getHours())}-${padTo2Digits(date.getMinutes())}-${padTo2Digits(date.getSeconds())}`
 }
 
+function padZerosTo (str: string, length: number) {
+  while (str.length < length) {
+    str = '0' + str
+  }
+
+  return str
+}
+
+export function toLocalDateString (date: (string | Date | null) = null, opts?: any) {
+  opts = Object.assign({}, { dateSeparator: '-' }, opts)
+  const d = date === null ? new Date() : new Date(date)
+  const month = padZerosTo('' + (d.getMonth() + 1), 2)
+  const day = padZerosTo('' + d.getDate(), 2)
+  const year = d.getFullYear()
+
+  return [year, month, day].join(opts.dateSeparator)
+}
+
 function getDateString (date: Date) {
   if (!date) {
     date = new Date()

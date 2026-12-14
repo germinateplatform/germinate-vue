@@ -129,6 +129,15 @@
         "categories": [
           "user"
         ]
+      },
+      {
+        "type": "bugfix",
+        "title": "Data Import CLI",
+        "text": "Fixed some issues with the data import via command line calls.",
+        "categories": [
+          "admin",
+          "user"
+        ]
       }
     ]
   },

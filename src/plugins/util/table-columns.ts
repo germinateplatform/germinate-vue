@@ -865,6 +865,7 @@ const mapdefinitionColumns: ExtendedDataTableHeader[] = [{
   dataType: 'string',
   searchable: true,
   markedItemSearchColumn: true,
+  cellProps: { class: 'font-weight-bold' },
   quickSearchable: true,
 }, {
   key: 'markerSynonyms',

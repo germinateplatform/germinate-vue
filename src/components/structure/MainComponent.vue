@@ -1,7 +1,7 @@
 <template>
   <v-app>
     <v-main>
-      <v-app-bar :extension-height="60" expan class="border-b border-primary border-opacity-100">
+      <v-app-bar :extension-height="60" expan class="border-b-md border-primary border-opacity-100">
         <template #extension v-if="searchVisible">
           <v-container>
             <v-row justify="end">

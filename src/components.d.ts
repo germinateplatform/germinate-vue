@@ -48,6 +48,7 @@ declare module 'vue' {
     DatasetPermissions: typeof import('./components/user/DatasetPermissions.vue')['default']
     Datasets: typeof import('./components/widgets/Datasets.vue')['default']
     DatasetTable: typeof import('./components/tables/DatasetTable.vue')['default']
+    DatasetTimelineChart: typeof import('./components/charts/DatasetTimelineChart.vue')['default']
     DataStatsCard: typeof import('./components/widgets/DataStatsCard.vue')['default']
     DataStoryWidget: typeof import('./components/widgets/DataStoryWidget.vue')['default']
     DataUpdateTable: typeof import('./components/tables/DataUpdateTable.vue')['default']

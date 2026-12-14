@@ -31,6 +31,8 @@
         </v-expansion-panel>
       </v-expansion-panels>
 
+      <DatasetTimelineChart class="mt-5" :datasets="tdStore.datasets" v-if="datasetsHaveDates" />
+
       <v-tabs
         center-active
         scroll-to-active
@@ -169,6 +171,8 @@ name: exporTrials
   const trialLocationsAvailable = ref(false)
   const trialLayoutAvailable = ref<boolean[]>()
   const trialTimepointsAvailable = ref(false)
+
+  const datasetsHaveDates = computed(() => tdStore.storeDatasets && tdStore.storeDatasets.some(d => d.startDate !== undefined || d.endDate !== undefined))
 
   useBreadcrumbIcon(() => datasetTypes.trials.path)
 

@@ -236,6 +236,7 @@ export class Pages {
   static taxonomyProviderDetails: Page = {
     name: 'taxonomyProviderDetails',
     path: '/data/taxonomies/[id]/providers',
+    identifiers: ['taxonomy-provider-details'],
     parent: 'taxonomies',
     i18n: 'pageTaxonomyProviderTitle',
   }
@@ -250,6 +251,7 @@ export class Pages {
   static geographicSearch: Page = {
     name: 'geographicSearch',
     path: '/data/geography/geographic-search',
+    identifiers: ['geographic-search'],
     i18n: 'pageGeographicSearchTitle',
     icon: mdiMapSearch,
   }
@@ -264,6 +266,7 @@ export class Pages {
   static datasetDetails: Page = {
     name: 'datasetDetails',
     path: '/data/datasets/[id]',
+    identifiers: ['dataset-details'],
     i18n: 'pageDatasetsTitle',
     icon: mdiDatabase,
   }
@@ -278,6 +281,7 @@ export class Pages {
   static genesysRequest: Page = {
     name: 'genesysRequest',
     path: '/data/genesys-request',
+    identifiers: ['genesys-request'],
     i18n: 'pageGenesysTitle',
     icon: '$genesys',
   }
@@ -285,6 +289,7 @@ export class Pages {
   static dataResources: Page = {
     name: 'dataResources',
     path: '/data/data-resources',
+    identifiers: ['data-resources'],
     i18n: 'pageDataResourcesTitle',
     icon: mdiFileDownload,
   }
@@ -306,12 +311,14 @@ export class Pages {
   static markedItems: Page = {
     name: 'markedItems',
     path: '/marked-items',
+    identifiers: ['marked-items'],
     i18n: 'pageMarkedItemsTitle',
     icon: mdiCheckboxMultipleMarked,
   }
 
   static markedItemType: Page = {
     name: 'markedItemType',
+    identifiers: ['marked-item-type'],
     parent: 'markedItems',
     path: '/marked-items/[id]',
   }
@@ -319,6 +326,7 @@ export class Pages {
   // IMPORT
   static importUpload: Page = {
     name: 'importUpload',
+    identifiers: ['import-upload'],
     path: '/data/upload',
     i18n: 'pageDataUploadTitle',
     icon: mdiUpload,
@@ -326,6 +334,7 @@ export class Pages {
 
   static importUploadType: Page = {
     name: 'importUploadType',
+    identifiers: ['import-upload-type'],
     path: '/import/data-upload:/id',
     parent: 'importUpload',
   }
@@ -340,6 +349,7 @@ export class Pages {
   static searchQuery: Page = {
     name: 'searchQuery',
     path: '/search/[id]',
+    identifiers: ['search-query'],
     i18n: 'pageSearchTitle',
     icon: mdiMagnify,
   }
@@ -353,6 +363,7 @@ export class Pages {
 
   static publicationDetails: Page = {
     name: 'publicationDetails',
+    identifiers: ['publication-details'],
     path: '/publications/[id]',
     parent: 'publications',
   }
@@ -373,6 +384,7 @@ export class Pages {
 
   static groupDetails: Page = {
     name: 'groupDetails',
+    identifiers: ['group-details'],
     path: '/groups/[id]',
     parent: 'groups',
   }
@@ -385,6 +397,7 @@ export class Pages {
   static aboutGerminate: Page = {
     name: 'aboutGerminate',
     path: '/about/germinate',
+    identifiers: ['about-germinate'],
     i18n: 'pageAboutGerminateTitle',
     icon: '$germinate',
   }
@@ -392,6 +405,7 @@ export class Pages {
   static aboutProject: Page = {
     name: 'aboutProject',
     path: '/about/project',
+    identifiers: ['about-project'],
     i18n: 'pageAboutProjectTitle',
     icon: mdiInformationOutline,
   }
@@ -399,6 +413,7 @@ export class Pages {
   static aboutCookies: Page = {
     name: 'aboutCookies',
     path: '/about/cookie',
+    identifiers: ['about-cookies'],
     i18n: 'pageCookiesTitle',
     icon: mdiCookie,
   }
@@ -406,6 +421,7 @@ export class Pages {
   static aboutExportFormats: Page = {
     name: 'aboutExportFormats',
     path: '/about/export-formats',
+    identifiers: ['export-formats', 'about-export-formats'],
     i18n: 'pageExportFormatsTitle',
     icon: mdiApplicationBrackets,
   }
