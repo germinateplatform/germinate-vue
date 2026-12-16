@@ -65,13 +65,7 @@ name: backup
   }
 
   function getBackups (data: PaginatedRequest) {
-    return apiPostBackupTable(data, result => {
-      if (result && result.data) {
-        result.data.forEach(b => {
-          b.href = `${store.storeBaseUrl}backup/download?token=${store.storeToken ? store.storeToken.token : null}&filename=${encodeURIComponent(b.filename)}`
-        })
-      }
-    })
+    return apiPostBackupTable(data)
   }
 
   onMounted(() => {

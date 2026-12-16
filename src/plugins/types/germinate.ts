@@ -1442,7 +1442,6 @@ export interface DataExportJobs {
     id: number;
     uuid: string;
     jobId: string;
-    jobConfig: ExportJobDetails;
     userId: number;
     status: DataExportJobsStatus;
     visibility: boolean;
@@ -2018,19 +2017,6 @@ export interface UserGroupModificationRequest {
     userGroupId: number;
     userIds: number[];
     addOperation: boolean;
-}
-
-export interface ExportJobDetails {
-    baseFolder: string;
-    fileTypes: AdditionalExportFormat[];
-    subsetId: number;
-    fileHeaders: string;
-    binningConfig: BinningConfig;
-    exportParams: string[];
-    xIds: number[];
-    yIds: number[];
-    yGroupIds: number[];
-    xGroupIds: number[];
 }
 
 export interface BinningConfig {

@@ -300,6 +300,6 @@
 
 .word-cloud__word {
   cursor: pointer;
-  transition: filter 0.15s ease, opacity 0.15s ease;
+  transition: filter 0.05s ease, opacity 0.05s ease;
 }
 </style>

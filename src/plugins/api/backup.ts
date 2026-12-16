@@ -15,6 +15,10 @@ export function apiDeleteBackup (backup: BackupResult, onSuccess?: GerminateResp
   return authAxios({ url: 'backup', method: 'DELETE', data: backup, success: onSuccess, error: onError })
 }
 
+export function apiGetBackupDownloadToken (filename: string, onSuccess?: GerminateResponseHandler<string>, onError?: ErrorHandler) {
+  return authAxios({ url: `backup/download?filename=${encodeURIComponent(filename)}`, success: onSuccess, error: onError })
+}
+
 export function apiPutBackup (onSuccess?: GerminateResponseHandler<boolean>, onError?: ErrorHandler) {
   return authAxios({ url: 'backup', method: 'PUT', success: onSuccess, error: onError })
 }

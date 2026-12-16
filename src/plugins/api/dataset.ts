@@ -44,10 +44,6 @@ export function apiPostDatasetAttributeExport (queryData: ExperimentRequest, onS
   return authAxios({ url: 'dataset/attribute/export', dataType: 'blob', method: 'POST', data: queryData, success: onSuccess, error: onError })
 }
 
-export function apiGetDatasetSourceFile (datasetId: number, onSuccess?: GerminateResponseHandler<Blob>, onError?: ErrorHandler) {
-  return authAxios({ url: `dataset/${datasetId}/download-source?random=${uuidv4()}`, dataType: 'blob', success: onSuccess, error: onError })
-}
-
 export function apiPostExperimentTable (queryData: PaginatedRequest, onSuccess?: GerminateResponseHandler<PaginatedResult<ViewTableExperiments[]>>, onError?: ErrorHandler) {
   queryData.page -= 1
   return authAxios({ url: 'experiment/table', method: 'POST', data: queryData, success: onSuccess, error: onError })
@@ -140,6 +136,14 @@ export function apiGetAcceptLicense (licenseId: number, onSuccess?: GerminateRes
 export function apiPostFileResourceTable (queryData: PaginatedRequest, onSuccess?: GerminateResponseHandler<PaginatedResult<ViewTableFileresources[]>>, onError?: ErrorHandler) {
   queryData.page -= 1
   return authAxios({ url: 'fileresource/table', method: 'POST', data: queryData, success: onSuccess, error: onError })
+}
+
+export function apiGetFileResourceDownloadToken (fileresourceId: number, onSuccess?: GerminateResponseHandler<string>, onError?: ErrorHandler) {
+  return authAxios({ url: `fileresource/${fileresourceId}/download`, success: onSuccess, error: onError })
+}
+
+export function apiGetAsyncExportDownloadToken (uuid: string, onSuccess?: GerminateResponseHandler<string>, onError?: ErrorHandler) {
+  return authAxios({ url: `dataset/export/async/${uuid}/download`, success: onSuccess, error: onError })
 }
 
 export function apiPostDatasetfileresource (queryData: PaginatedDatasetRequest, onSuccess?: GerminateResponseHandler<PaginatedResult<ViewTableFileresources[]>>, onError?: ErrorHandler) {

@@ -36,7 +36,7 @@
       <!-- Download -->
       <template #item.fileresourceSize="{ item }">
         <div class="d-flex flex-column justify-content-center my-2 align-center">
-          <v-btn color="primary" :href="getFileResourceUrl(item)"><v-icon :icon="mdiDownload" /> {{ $t('buttonDownload') }}</v-btn>
+          <v-btn color="primary" href="#" @click.prevent="downloadFileresource(item)"><v-icon :icon="mdiDownload" /> {{ $t('buttonDownload') }}</v-btn>
           <small class="text-medium-emphasis">({{ getNumberWithSuffix(item.fileresourceSize, 2, 1024, ' ') }})</small>
         </div>
       </template>
@@ -70,7 +70,7 @@
           </div>
 
           <template #actions>
-            <v-btn color="primary" variant="tonal" :href="getFileResourceUrl(item)"><v-icon :icon="mdiDownload" /> {{ $t('buttonDownload') }}</v-btn>
+            <v-btn color="primary" variant="tonal" href="#" @click.prevent="downloadFileresource(item)"><v-icon :icon="mdiDownload" /> {{ $t('buttonDownload') }}</v-btn>
             <v-spacer />
             <v-btn
               v-if="store.storeUserIsDataCurator"
@@ -102,7 +102,7 @@
 
   import emitter from 'tiny-emitter/instance'
   import { Pages } from '@/plugins/pages'
-  import { apiDeleteFileresource } from '@/plugins/api/dataset'
+  import { apiDeleteFileresource, apiGetFileResourceDownloadToken } from '@/plugins/api/dataset'
   import AddFileresourceModal from '@/components/modals/AddFileresourceModal.vue'
   import { mdiDatabase, mdiDelete, mdiDownload, mdiFile, mdiFileDownload, mdiFilePlus, mdiPageNext } from '@mdi/js'
   import type { BaseTableProps } from '@/plugins/types/BaseTableProps'
@@ -223,8 +223,15 @@
     })
   }
 
-  function getFileResourceUrl (fileresource: ViewTableFileresources) {
-    return `${store.storeBaseUrl}fileresource/${fileresource.fileresourceId}/download?token=${store.storeToken ? store.storeToken.token : null}`
+  function downloadFileresource (fileresource: ViewTableFileresources) {
+    apiGetFileResourceDownloadToken(fileresource.fileresourceId ?? -1, result => {
+      const link = document.createElement('a')
+      link.href = `${store.storeBaseUrl}download/?token=${result}`
+      link.download = ''
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+    })
   }
 
   function showDatasets (fileresource: ViewTableFileresources) {

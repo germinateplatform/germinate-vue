@@ -83,6 +83,7 @@
       GENERIC_INVALID_COUNTRY_CODE: t('importStatusMcpdInvalidCountryCode'),
       GENERIC_INVALID_DATATYPE: t('importStatusInvalidDataType'),
       GENERIC_INVALID_DATE: t('importStatusMcpdInvalidDate'),
+      GENERIC_INVALID_ENCODING: t('importStatusGenericInvalidEncoding'),
       GENERIC_DISPLAY_NAME_USED_BUT_NOT_UNIQUE: t('importStatusGenericDisplayNameUsedButNotUnique'),
       TRIALS_INVALID_TRAIT_DATATYPE: t('importStatusTrialsInvalidDataType'),
       TRIALS_INVALID_TRAIT_CATEGORIES: t('importStatusTrialsInvalidCategories'),

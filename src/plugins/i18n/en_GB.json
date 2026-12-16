@@ -474,6 +474,7 @@
   "imageTypeStorySteps": "Story step",
   "importStatusGenericDuplicateColumn": "A duplicate column has been found. Please delete any duplicate columns as there is no way to know which one to use.",
   "importStatusGenericIOError": "IO error occured.",
+  "importStatusGenericInvalidEncoding": "It looks like there might be a file encoding issue with the provided information.",
   "importStatusGenericInvalidDataType": "An invalid data type has been specified. Please check the documentation for valid data types.",
   "importStatusGenericMissingColumn": "A required column hasn't been found. Please make sure not to remove default columns found in the templates.",
   "importStatusGenericMissingCountry": "A location has been specified without a country code. Please either remove the location information or add a country code.",

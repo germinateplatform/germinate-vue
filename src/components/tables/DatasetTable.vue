@@ -439,6 +439,7 @@
       okVariant: 'error',
       callback: (result: boolean) => {
         if (result === true) {
+          emitter.emit('show-loading', true)
           apiDeleteDataset(dataset.datasetId || -1, () => {
             baseTable.value?.refresh()
           }, {
@@ -446,6 +447,8 @@
             callback: () => {
               // Do nothing here, it just means there is nothing to delete
             },
+          }).finally(() => {
+            emitter.emit('show-loading', false)
           })
         }
       },

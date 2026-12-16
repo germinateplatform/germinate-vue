@@ -83,7 +83,7 @@
       {
         "type": "new",
         "title": "Dataset tag support",
-        "text": "Datasets can now be tagged with keywords. These are fully searchable and allow for non-hierarchical grouping of datasets. Examples would be tagging by work package or deliverable in a project context or things like <code>drought</code>, <code>low-nitrogen</code> or similar for trials.",
+        "text": "Datasets can now be tagged with keywords. These are fully searchable and allow for non-hierarchical grouping of datasets. Examples would be tagging by work package or deliverable in a project context or things like <code>drought</code>, <code>low-nitrogen</code> or similar for trials. During data import, each keyword from <code>METADATA</code>'s 'Subject' field will automatically be used as a tag.",
         "categories": [
           "admin",
           "user"

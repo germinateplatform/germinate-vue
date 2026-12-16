@@ -25,7 +25,7 @@
       </template>
 
       <template #item.actions="{ item }">
-        <v-btn class="mx-1" color="primary" :prepend-icon="mdiDownload" variant="tonal" :text="$t('buttonDownload')" :href="item.href" />
+        <v-btn class="mx-1" color="primary" :prepend-icon="mdiDownload" variant="tonal" :text="$t('buttonDownload')" href="#" @click.prevent="downloadBackup(item)" />
 
         <v-btn class="mx-1" color="error" :prepend-icon="mdiDelete" variant="tonal" :text="$t('buttonDelete')" @click="deleteBackup(item)" />
       </template>
@@ -46,7 +46,8 @@
           <template #actions>
             <v-btn
               color="primary"
-              :href="item.href"
+              href="#"
+              @click.prevent="downloadBackup(item)"
               :prepend-icon="mdiDownload"
               :text="$t('buttonDownload')"
             />
@@ -79,13 +80,14 @@
 
   import emitter from 'tiny-emitter/instance'
   import { mdiCalendar, mdiDatabaseClock, mdiDatabaseEdit, mdiDatabaseImport, mdiDatabaseSync, mdiDelete, mdiDownload, mdiFileCabinet, mdiTag } from '@mdi/js'
-  import { apiDeleteBackup } from '@/plugins/api/backup'
+  import { apiDeleteBackup, apiGetBackupDownloadToken } from '@/plugins/api/backup'
   import type { BaseTableProps } from '@/plugins/types/BaseTableProps'
 
   const compProps = defineProps<Pick<BaseTableProps<BackupResult>, 'getData' | 'getIds' | 'download' | 'filterOn' | 'selectionType' | 'displayType' | 'headerIconColor'>>()
 
   const baseTable = useTemplateRef('baseTable')
   const { t } = useI18n()
+  const store = useCoreStore()
 
   interface BackupType {
     title: string
@@ -149,6 +151,17 @@
 
     return headers
   })
+
+  function downloadBackup (backup: BackupResult) {
+    apiGetBackupDownloadToken(backup.filename, result => {
+      const link = document.createElement('a')
+      link.href = `${store.storeBaseUrl}download/?token=${result}`
+      link.download = backup.filename
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+    })
+  }
 
   function deleteBackup (item: BackupResult) {
     emitter.emit('show-confirm', {

@@ -173,9 +173,11 @@
         v-model="bottomSheetVisible"
         inset
         max-height="75vh"
+        scrollable
       >
-        <v-card>
+        <v-card :title="$t('modalTitleChangelog')">
           <template #text>
+            <p>{{ $t('modalTextChangelog') }}</p>
             <ChangelogInfo :prev-version="changelogVersionNumber" v-if="bottomSheetType === 'changelog'" />
           </template>
         </v-card>

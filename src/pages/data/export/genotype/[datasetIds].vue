@@ -64,6 +64,7 @@
             return-object
             item-title="mapName"
             item-value="mapId"
+            :loading="mapLoading"
           >
             <template #selection="{ item }">
               <div class="d-flex align-center justify-space-between w-100">
@@ -201,6 +202,8 @@ name: exportGenotypes
   const markerGroups = shallowRef<ViewTableGroups[]>([])
   const selectedMarkerGroups = shallowRef<ViewTableGroups[]>([])
   const markerGroupSelection = ref<GroupSelectionType>('all')
+
+  const mapLoading = ref(false)
 
   const genotypeFormats = ref<GenotypeFormats>({
     txt: false,
@@ -390,6 +393,7 @@ name: exportGenotypes
   }
 
   function getMaps () {
+    mapLoading.value = true
     const request = {
       datasetIds: datasetIds.value || [],
       page: 1,
@@ -408,6 +412,8 @@ name: exportGenotypes
           selectedMap.value = result.reduce((prev, current) => (prev && prev.mapCoverageCount > current.mapCoverageCount) ? prev : current)
         }
       }
+    }).finally(() => {
+      mapLoading.value = false
     })
   }
 

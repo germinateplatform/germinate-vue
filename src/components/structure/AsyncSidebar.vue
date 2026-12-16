@@ -66,7 +66,7 @@
 
           <template #actions v-if="job.status === DataExportJobsStatus.completed">
             <v-spacer />
-            <v-btn :prepend-icon="mdiDownload" :text="$t('buttonDownload')" variant="elevated" color="success" :href="`${store.storeBaseUrl}dataset/export/async/${job.uuid}/download`" @click="updateJobs" />
+            <v-btn :prepend-icon="mdiDownload" :text="$t('buttonDownload')" variant="elevated" color="success" href="#" @click.prevent="downloadExportJob(job)" />
           </template>
         </v-card>
         <v-divider />
@@ -104,7 +104,8 @@
             <v-chip label size="small" v-if="job.originalFilename"><v-icon :icon="mdiPaperclip" /> {{ job.originalFilename }}</v-chip>
 
             <div :class="`mt-2 text-${asyncJobStatus[job.status].color}`" v-if="showStandardStatus(job)">
-              <v-icon :icon="asyncJobStatus[job.status].path" /> {{ $t(asyncJobStatus[job.status].text) }}
+              <v-progress-circular color="info" indeterminate size="18" width="3" v-if="job.status === DataImportJobsStatus.running" />
+              <v-icon :icon="asyncJobStatus[job.status].path" v-else /> {{ $t(asyncJobStatus[job.status].text) }}
             </div>
           </template>
           <v-card-actions class="flex-wrap" v-if="(job.status === DataImportJobsStatus.completed && job.imported === false) || job.status === DataImportJobsStatus.failed">
@@ -180,7 +181,7 @@
 </template>
 
 <script setup lang="ts">
-  import { apiDeleteDatasetAsyncExport, apiPostDatasetAsyncExport } from '@/plugins/api/dataset'
+  import { apiDeleteDatasetAsyncExport, apiGetAsyncExportDownloadToken, apiPostDatasetAsyncExport } from '@/plugins/api/dataset'
   import { DataExportJobsDatatype, DataExportJobsStatus, DataImportJobsStatus, type PaginatedResult, type DataExportJobs, type DataImportJobs, type ImportResult, type PaginatedRequest } from '@/plugins/types/germinate'
   import { getTemplateColor } from '@/plugins/util/colors'
   import { getNumberWithSuffix } from '@/plugins/util/formatting'
@@ -370,6 +371,19 @@
         extension: 'zip',
       })
     })
+  }
+
+  function downloadExportJob (job: DataExportJobs) {
+    apiGetAsyncExportDownloadToken(job.uuid, result => {
+      const link = document.createElement('a')
+      link.href = `${store.storeBaseUrl}download/?token=${result}`
+      link.download = ''
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+    })
+
+    updateJobs()
   }
 
   function startActualImport (job: DataImportJobs) {
