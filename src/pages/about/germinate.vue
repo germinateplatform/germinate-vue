@@ -28,8 +28,8 @@
         </v-col>
         <v-col class="card-icon-avatar">
           <v-row>
-            <v-col v-for="(banner, index) in banners" :key="'banner-' + banner.key">
-              <v-card :color="getTemplateColor(index)" :href="banner.link">
+            <v-col v-for="(banner, index) in banners" :key="'banner-' + banner.key" class="d-flex flex-column">
+              <v-card :color="getTemplateColor(index)" :href="banner.link" class="d-flex flex-column flex-grow-1">
                 <div class="d-flex flex-no-wrap align-center justify-space-between">
                   <div>
                     <v-card-title class="text-title-large text-white text-wrap">

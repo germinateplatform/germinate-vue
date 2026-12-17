@@ -2,7 +2,7 @@
   <v-card>
     <div
       v-if="filters !== undefined && localDisplayType === 'grid'"
-      class="v-table v-table--has-top v-table--has-bottom v-table--striped-odd v-table--density-default v-data-table base-table"
+      class="v-table v-table--has-top v-table--has-bottom v-table--striped-even v-table--density-default v-data-table base-table"
     >
       <TableToolbar
         v-model="localDisplayType"
@@ -446,7 +446,21 @@
       headers.unshift({ title: '', key: 'item-selected', width: '1em', cellProps: { class: 'ma-0 pa-0' }, sortable: false, headerProps: { class: 'ma-0 pa-0' }, dataType: 'boolean', visibleInFilter: false })
     }
     if (markedItemConfig.value) {
-      headers.push({ title: '', key: 'marked-items', width: '1em', dataType: 'boolean', sortable: false, visibleInFilter: false, align: 'end' as 'start' | 'end' | 'center' })
+      headers.push({
+        title: '',
+        key: 'marked-items',
+        width: '1em',
+        dataType: 'boolean',
+        sortable: false,
+        visibleInFilter: false,
+        align: 'end' as 'start' | 'end' | 'center',
+        headerProps: {
+          class: 'sticky-right-col',
+        },
+        cellProps: {
+          class: 'sticky-right-col',
+        },
+      })
     }
     if (componentProps.showCustomActions) {
       headers.push({ title: '', key: 'custom-actions', width: '1em', dataType: 'string', sortable: false, visibleInFilter: false, align: 'end' as 'start' | 'end' | 'center' })
@@ -889,5 +903,35 @@
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
+}
+
+.base-table .sticky-right-col {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  box-shadow: -4px 0 8px -4px rgba(0, 0, 0, 0.12);
+  border-left: 1px solid rgba(var(--v-theme-primary));
+}
+
+/* Header with bg-surface-light */
+.base-table th.sticky-right-col.bg-surface-light,
+.base-table .bg-surface-light th.sticky-right-col {
+  z-index: 2;
+  background-color: rgb(var(--v-theme-surface-light));
+}
+
+/* Default body cell background */
+.base-table td.sticky-right-col {
+  background-color: rgb(var(--v-theme-surface));
+}
+
+/* Odd-striped rows (adjust selector if Vuetify's stripe class differs in your build) */
+.base-table .v-table--striped-even tbody tr:nth-child(even) td.sticky-right-col {
+  background-image: linear-gradient(0deg, rgba(var(--v-border-color), var(--v-hover-opacity)), rgba(var(--v-border-color), var(--v-hover-opacity)));
+}
+
+/* Keep hover consistent with Vuetify's row hover tint */
+.base-table tbody tr:hover td.sticky-right-col {
+  background-color: color-mix(in srgb, currentColor 4%, rgb(var(--v-theme-surface)));
 }
 </style>

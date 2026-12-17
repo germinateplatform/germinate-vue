@@ -16,6 +16,7 @@
       label="World countries"
       :wheel-zoom="false"
       :regions="regions"
+      @click:region="(_, { region }) => navigateToGermplasm(region.title)"
     >
       <template #tooltip="{ region }">
         <strong>{{ region.title }}</strong>
@@ -39,6 +40,8 @@
   import { VMap } from 'vuetify/labs/VMap'
   import type { CountryData } from '@/components/charts/GermplasmDensityChoropleth.vue'
   import { getNumberWithSuffix } from '@/plugins/util/formatting'
+  import { FilterComparator, FilterOperator, type FilterGroup } from '@/plugins/types/germinate'
+  import { Pages } from '@/plugins/pages'
 
   const compProps = defineProps<{
     chartData: CountryData[]
@@ -51,6 +54,7 @@
   const svg = shallowRef()
   const loading = shallowRef(true)
   const error = shallowRef('')
+  const router = useRouter()
 
   const regions = computed(() => {
     const result: Record<string, any> = {}
@@ -67,6 +71,25 @@
 
     return result
   })
+
+  function navigateToGermplasm (name: string) {
+    const filter: FilterGroup[] = [{
+      filters: [],
+      operator: FilterOperator.and,
+    }]
+    filter[0].filters?.push({
+      column: 'countryName',
+      comparator: FilterComparator.equals,
+      values: [name],
+    })
+
+    router.push({
+      path: Pages.germplasm.path,
+      query: {
+        'germplasm-filter': JSON.stringify(filter),
+      },
+    })
+  }
 
   onMounted(async () => {
     try {
